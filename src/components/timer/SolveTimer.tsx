@@ -1,4 +1,4 @@
-import { Play, Plus, RotateCw, Square } from 'lucide-react'
+import { Play, Plus, RotateCw, Square, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import ScramblePreview from './ScramblePreview'
 import { useScramble } from './useScramble'
@@ -86,6 +86,16 @@ function SolveTimer() {
     updateSolves(history.map((solve, position) =>
       position === index ? { ...solve, penalty } : solve,
     ))
+  }
+
+  function deleteSolve(index: number) {
+    const solve = history[index]
+    if (running || !solve) return
+
+    const time = formatTime(solveTime(solve))
+    if (window.confirm(`Delete solve ${history.length - index} (${time}) from “${session.name}”?`)) {
+      updateSolves(history.filter((_, position) => position !== index))
+    }
   }
 
   function toggleTimer() {
@@ -276,17 +286,29 @@ function SolveTimer() {
                       {formatTime(solveTime(solve))}{solve.penalty === '+2' && '+'}
                     </span>
                     <p className="solve-ledger-scramble">{solve.scramble}</p>
-                    <select
-                      aria-label={`Penalty for solve ${history.length - index}`}
-                      className="ui-field"
-                      disabled={running}
-                      value={solve.penalty}
-                      onChange={(event) => changePenalty(index, event.target.value as Penalty)}
-                    >
-                      <option value="ok">OK</option>
-                      <option value="+2">+2</option>
-                      <option value="dnf">DNF</option>
-                    </select>
+                    <div className="solve-ledger-actions">
+                      <select
+                        aria-label={`Penalty for solve ${history.length - index}`}
+                        className="ui-field"
+                        disabled={running}
+                        value={solve.penalty}
+                        onChange={(event) => changePenalty(index, event.target.value as Penalty)}
+                      >
+                        <option value="ok">OK</option>
+                        <option value="+2">+2</option>
+                        <option value="dnf">DNF</option>
+                      </select>
+                      <button
+                        type="button"
+                        className="ui-icon enabled:hover:border-cube-hold enabled:hover:text-cube-hold"
+                        title="Delete solve"
+                        aria-label={`Delete solve ${history.length - index}`}
+                        disabled={running}
+                        onClick={() => deleteSolve(index)}
+                      >
+                        <Trash2 size={15} aria-hidden="true" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>

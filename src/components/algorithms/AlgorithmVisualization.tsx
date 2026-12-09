@@ -1,6 +1,7 @@
-import { Box } from 'lucide-react'
+import { Box, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { AlgorithmCase } from '../../types/algorithm'
+import { caseOrientation, caseThumbnail } from './caseThumbnail'
 
 type AlgorithmVisualizationProps = {
   algorithm: AlgorithmCase
@@ -13,11 +14,13 @@ function AlgorithmVisualization({
 }: AlgorithmVisualizationProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const playerMountRef = useRef<HTMLDivElement>(null)
+  const playerRef = useRef<import('cubing/twisty').TwistyPlayer | null>(null)
   const [visible, setVisible] = useState(
     () => typeof IntersectionObserver === 'undefined',
   )
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [thumbnail, setThumbnail] = useState<string | null>(null)
   const isDetail = size === 'detail'
 
   useEffect(() => {
@@ -58,8 +61,25 @@ function AlgorithmVisualization({
   }, [])
 
   useEffect(() => {
+    const setup = algorithm.visualizationSetup
+    if (isDetail || !visible || !setup || thumbnail) return
+
+    let active = true
+    void caseThumbnail(setup, algorithm.category).then((image) => {
+      if (active) {
+        setThumbnail(image)
+        setFailed(false)
+      }
+    }).catch(() => {
+      if (active) setFailed(true)
+    })
+    return () => { active = false }
+  }, [algorithm.category, algorithm.visualizationSetup, isDetail, thumbnail, visible])
+
+  useEffect(() => {
     const playerMount = playerMountRef.current
-    if (!visible || !playerMount || !algorithm.visualizationSetup) {
+    const setup = algorithm.visualizationSetup
+    if (!isDetail || !visible || !playerMount || !setup) {
       return
     }
 
@@ -77,15 +97,15 @@ function AlgorithmVisualization({
 
         player = new TwistyPlayer({
           puzzle: '3x3x3',
-          alg: isDetail ? algorithm.notation : undefined,
-          experimentalSetupAnchor: isDetail ? 'start' : undefined,
-          visualization: isDetail ? '3D' : '2D',
-          experimentalSetupAlg: algorithm.visualizationSetup,
+          alg: algorithm.notation,
+          experimentalSetupAnchor: 'start',
+          visualization: '3D',
+          experimentalSetupAlg: `${caseOrientation} ${setup}`,
           experimentalDragInput: 'auto',
           background: 'none',
-          colorScheme: isDetail ? 'dark' : undefined,
+          colorScheme: 'dark',
           hintFacelets: 'none',
-          controlPanel: isDetail ? 'bottom-row' : 'none',
+          controlPanel: 'bottom-row',
           cameraLatitude: 25,
           cameraLongitude: 35,
         })
@@ -94,11 +114,6 @@ function AlgorithmVisualization({
         player.style.height = '100%'
         player.setAttribute('aria-label', `${algorithm.name} case cube state`)
         playerMount.appendChild(player)
-
-        if (!isDetail) {
-          setReady(true)
-          return
-        }
 
         let canvas: HTMLCanvasElement | undefined
         for (let attempt = 0; attempt < 50 && !cancelled; attempt += 1) {
@@ -121,6 +136,7 @@ function AlgorithmVisualization({
         }
 
         canvas.style.height = canvasHeight
+        playerRef.current = player
         setReady(true)
       } catch {
         if (!cancelled) {
@@ -134,6 +150,7 @@ function AlgorithmVisualization({
 
     return () => {
       cancelled = true
+      playerRef.current = null
       player?.pause()
       player?.remove()
     }
@@ -154,14 +171,15 @@ function AlgorithmVisualization({
       }
       className={`relative overflow-hidden rounded-control border border-cube-rule bg-cube-recess ${dimensions}`}
     >
-      {algorithm.visualizationSetup && (
+      {isDetail && algorithm.visualizationSetup && (
         <div
           ref={playerMountRef}
           aria-hidden={isDetail ? undefined : true}
           className="absolute inset-0 overflow-hidden"
         />
       )}
-      {(!algorithm.visualizationSetup || failed || !ready) && (
+      {thumbnail && <img src={thumbnail} alt="" width={104} height={104} className="size-full object-contain p-1.5" />}
+      {(!algorithm.visualizationSetup || failed || !(isDetail ? ready : thumbnail)) && (
         <div className="pointer-events-none flex h-full flex-col items-center justify-center gap-1 text-cube-muted">
           <Box size={isDetail ? 24 : 18} strokeWidth={1.5} aria-hidden="true" />
           <span className="px-1 text-center text-[10px] leading-3">
@@ -172,7 +190,23 @@ function AlgorithmVisualization({
         </div>
       )}
       {isDetail && !failed && ready && (
-        <p className="pointer-events-none absolute top-2 left-2 text-xs text-cube-muted">Drag to rotate</p>
+        <>
+          <p className="pointer-events-none absolute top-3 left-2 text-xs text-cube-muted">Drag to rotate</p>
+          <button
+            type="button"
+            className="ui-button absolute top-2 right-2 text-xs"
+            onClick={() => {
+              const player = playerRef.current
+              if (!player) return
+              player.pause()
+              player.jumpToStart({ flash: false })
+              player.play()
+            }}
+          >
+            <Play size={13} fill="currentColor" aria-hidden="true" />
+            Play algorithm
+          </button>
+        </>
       )}
     </div>
   )
