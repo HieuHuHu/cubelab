@@ -1,75 +1,33 @@
-# React + TypeScript + Vite
+# CubeLab
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+CubeLab is a 3×3 speedcubing practice site. Use the CFOP library to look up cases and the timer to record practice solves by session.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Algorithms** includes 41 F2L, 57 OLL, and 21 PLL cases, plus a Cross guide. Search by case name, nickname, or main notation. Filter by category or favorites, open case details, and copy moves. Case previews use cubing.js.
+- **Timer** generates 25-move practice scrambles. Start and stop with Space or the on-screen button, group solves into named sessions, and edit each solve’s OK, +2, or DNF result. The timer shows the solve count, best single, and current ao5 and ao12.
+- Favorites and completed solves persist in local storage for the current browser and site origin.
 
-## React Compiler
+## Local development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Use Node.js 24 and npm. The baseline was verified with Node.js 24.16.0 and npm 11.13.0.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open the local URL shown by Vite. The root opens Algorithms. Select **Timer** in the sidebar for practice.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Run ESLint. |
+| `npm run build` | Check TypeScript and write the production site to `dist/`. |
+| `npm run preview` | Serve the production build locally after building it. |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project documentation
 
-```
+- [Contributor guide](AGENTS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Progress and verification](docs/PROGRESS.md)
