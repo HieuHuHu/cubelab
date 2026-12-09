@@ -1,0 +1,235 @@
+.solve-timer {
+  container: solve-timer / inline-size;
+}
+
+.solve-console {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-cube-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-cube-recess);
+}
+
+.solve-console-scramble,
+.solve-console-clock {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  padding: clamp(0.875rem, 2.3vw, 1.375rem);
+}
+
+.solve-console-scramble {
+  align-content: start;
+  border-bottom: 1px solid var(--color-cube-rule);
+  background: var(--color-cube-panel);
+}
+
+.solve-notation {
+  min-width: 0;
+  min-height: 3.25rem;
+  align-content: center;
+}
+
+.solve-notation-moves {
+  color: var(--color-cube-ink);
+  font: 500 1rem / 1.75 var(--font-data);
+  word-spacing: 0.16em;
+}
+
+.solve-preview-tray {
+  display: grid;
+  height: 7.5rem;
+  place-items: center;
+  border: 1px solid var(--color-cube-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-cube-recess);
+}
+
+.solve-clock-display {
+  display: grid;
+  min-height: 10rem;
+  align-content: center;
+  justify-items: center;
+  gap: 0.65rem;
+  padding: 1.3rem 0.5rem;
+  border-bottom: 1px solid var(--color-cube-rule);
+  container-type: inline-size;
+  text-align: center;
+}
+
+.solve-console-clock[data-state="holding"] .solve-clock-display {
+  border-bottom-color: var(--color-cube-hold);
+}
+
+.solve-console-clock[data-state="ready"] .solve-clock-display {
+  border-bottom-color: var(--color-cube-ready);
+}
+
+.solve-console-clock[data-state="running"] .solve-clock-display {
+  border-bottom-color: var(--color-cube-accent);
+}
+
+.solve-clock-value {
+  font-family: var(--font-data);
+  font-size: clamp(2.75rem, 18cqi, 7.5rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.solve-clock-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.solve-clock-status::before {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.solve-clock-status kbd {
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--color-cube-rule);
+  border-bottom-width: 2px;
+  border-radius: 0.25rem;
+  color: var(--color-cube-ink);
+  font: inherit;
+}
+
+.solve-clock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.solve-console-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border-top: 1px solid var(--color-cube-rule);
+  background: var(--color-cube-rule);
+}
+
+.solve-console-stats > div {
+  padding: 0.75rem clamp(0.875rem, 2.3vw, 1.375rem);
+  background: var(--color-cube-base);
+}
+
+.solve-stat-value {
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+  color: var(--color-cube-ink);
+  font: 600 1.375rem / 1.2 var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.solve-ledger {
+  border-block: 1px solid var(--color-cube-rule);
+}
+
+.solve-ledger-head,
+.solve-ledger-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.solve-ledger-head {
+  display: none;
+  color: var(--color-cube-muted);
+  font-size: 0.8125rem;
+}
+
+.solve-ledger-row + .solve-ledger-row {
+  border-top: 1px solid var(--color-cube-rule);
+}
+
+.solve-ledger-time {
+  color: var(--color-cube-ink);
+  font: 600 1rem / 1.4 var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.solve-ledger-scramble {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: var(--color-cube-muted);
+  font: 400 0.8125rem / 1.6 var(--font-data);
+}
+
+@container solve-timer (max-width: 25rem) {
+  .solve-clock-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .solve-clock-controls > label {
+    justify-content: space-between;
+  }
+}
+
+@container solve-timer (min-width: 36rem) {
+  .solve-console-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .solve-ledger-head,
+  .solve-ledger-row {
+    grid-template-columns: minmax(6rem, 0.15fr) minmax(0, 1fr) 5rem;
+    padding-inline: 1.5rem;
+  }
+
+  .solve-ledger-head {
+    display: grid;
+    border-bottom: 1px solid var(--color-cube-rule);
+  }
+
+  .solve-ledger-scramble {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+@container solve-timer (min-width: 49rem) {
+  .solve-console {
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.53fr);
+  }
+
+  .solve-console-clock {
+    grid-area: 1 / 1;
+    grid-template-rows: 1fr auto;
+  }
+
+  .solve-console-scramble {
+    grid-area: 1 / 2;
+    grid-template-rows: auto auto 1fr;
+    border-bottom: 0;
+    border-left: 1px solid var(--color-cube-rule);
+  }
+
+  .solve-clock-display {
+    min-height: 13rem;
+  }
+
+  .solve-preview-tray {
+    height: auto;
+    min-height: 8.75rem;
+  }
+
+  .solve-console-stats {
+    grid-column: 1 / -1;
+  }
+}

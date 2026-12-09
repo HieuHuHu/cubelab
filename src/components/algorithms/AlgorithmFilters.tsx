@@ -1,4 +1,5 @@
 import { Heart } from 'lucide-react'
+import { algorithmCounts } from '../../data/algorithms'
 import type { AlgorithmCategory, AlgorithmCase } from '../../types/algorithm'
 
 export type AlgorithmCategoryFilter = 'All' | 'Cross' | AlgorithmCategory
@@ -28,26 +29,20 @@ function AlgorithmFilters({
   favoriteCount,
   algorithms,
 }: AlgorithmFiltersProps) {
-  const countByCategory: Record<AlgorithmCategory, number> = {
-    F2L: algorithms.filter((algorithm) => algorithm.category === 'F2L').length,
-    OLL: algorithms.filter((algorithm) => algorithm.category === 'OLL').length,
-    PLL: algorithms.filter((algorithm) => algorithm.category === 'PLL').length,
-  }
-
   return (
-    <div className="flex flex-col gap-3 border-b border-white/[0.07] sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-cube-rule pb-1">
       <div
         role="group"
         aria-label="Algorithm categories"
-        className="flex gap-1 overflow-x-auto"
+        className="flex min-w-0 flex-wrap items-center gap-1"
       >
         {categories.map(({ id, label }) => {
           const count =
             id === 'All'
               ? algorithms.length
               : id === 'Cross'
-                ? 'Guide'
-                : countByCategory[id]
+                ? null
+                : algorithmCounts[id]
           const active = activeCategory === id
 
           return (
@@ -56,22 +51,14 @@ function AlgorithmFilters({
               type="button"
               aria-pressed={active}
               onClick={() => onCategoryChange(id)}
-              className={`relative -mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cyan-400 sm:px-4 ${
+              className={`flex min-h-9 items-center gap-2 border-b-2 px-2.5 text-sm font-medium ${
                 active
-                  ? 'border-cyan-400 text-cyan-300'
-                  : 'border-transparent text-slate-500 hover:text-slate-200'
+                  ? 'border-cube-accent text-cube-ink'
+                  : 'border-transparent text-cube-muted hover:bg-cube-panel hover:text-cube-ink'
               }`}
             >
               {label}
-              <span
-                className={`rounded px-1.5 py-0.5 text-[10px] tabular-nums ${
-                  active
-                    ? 'bg-cyan-400/10 text-cyan-300'
-                    : 'bg-white/[0.04] text-slate-500'
-                }`}
-              >
-                {count}
-              </span>
+              {count !== null && <span className="text-xs text-cube-muted tabular-nums">{count}</span>}
             </button>
           )
         })}
@@ -82,11 +69,7 @@ function AlgorithmFilters({
         aria-pressed={favoriteOnly}
         onClick={() => onFavoriteOnlyChange(!favoriteOnly)}
         disabled={activeCategory === 'Cross'}
-        className={`mb-2 inline-flex h-8 shrink-0 items-center justify-center gap-2 self-start rounded-md border px-3 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 sm:mb-0 sm:self-auto ${
-          favoriteOnly
-            ? 'border-rose-400/25 bg-rose-400/[0.08] text-rose-300'
-            : 'border-white/[0.08] text-slate-500 hover:text-slate-200'
-        } disabled:cursor-not-allowed disabled:opacity-40`}
+        className={`ui-button mb-1 ${favoriteOnly ? 'border-cube-accent text-cube-accent' : ''}`}
       >
         <Heart
           size={14}

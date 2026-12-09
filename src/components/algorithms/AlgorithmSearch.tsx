@@ -7,33 +7,37 @@ type AlgorithmSearchProps = {
 
 function AlgorithmSearch({ value, onChange }: AlgorithmSearchProps) {
   return (
-    <label className="relative block">
-      <span className="sr-only">
+    <div className="relative">
+      <label htmlFor="algorithm-search" className="sr-only">
         Search by case name, algorithm notation, or nickname
-      </span>
+      </label>
       <Search
         size={17}
         aria-hidden="true"
-        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cube-muted"
       />
       <input
         type="search"
+        id="algorithm-search"
+        name="algorithm-search"
+        autoComplete="off"
+        spellCheck={false}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Search cases, moves or nicknames..."
-        className="h-10 w-full appearance-none rounded-md border border-white/[0.09] bg-[#10141a] pl-10 pr-10 text-sm text-slate-100 outline-none placeholder:text-slate-600 transition-colors focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/10"
+        placeholder="Search cases or moves…"
+        className="ui-field w-full appearance-none pr-10 pl-9 placeholder:text-cube-muted"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
+          className="absolute right-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-control text-cube-muted hover:bg-cube-hover hover:text-cube-ink"
         >
           <X size={14} aria-hidden="true" />
         </button>
       )}
-    </label>
+    </div>
   )
 }
 

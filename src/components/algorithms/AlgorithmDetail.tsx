@@ -1,5 +1,5 @@
 import { Check, Copy, ExternalLink, X } from 'lucide-react'
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AlgorithmVisualization from './AlgorithmVisualization'
 import type { AlgorithmCase } from '../../types/algorithm'
 
@@ -11,6 +11,18 @@ type AlgorithmDetailProps = {
 function AlgorithmDetail({ algorithm, onClose }: AlgorithmDetailProps) {
   const [copiedNotation, setCopiedNotation] = useState<string | null>(null)
   const [copyError, setCopyError] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    dialog?.showModal()
+    return () => dialog?.close()
+  }, [])
+
+  function dismiss() {
+    dialogRef.current?.close()
+    onClose()
+  }
 
   async function copyNotation(notation: string) {
     try {
@@ -22,152 +34,80 @@ function AlgorithmDetail({ algorithm, onClose }: AlgorithmDetailProps) {
     }
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      onClose()
-    }
-  }
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose()
-        }
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="algorithm-detail-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        dismiss()
       }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dismiss()
+      }}
+      className="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[55rem] overscroll-contain rounded-control border border-cube-control bg-cube-panel text-cube-ink backdrop:bg-black/75"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="algorithm-detail-title"
-        tabIndex={-1}
-        onKeyDown={handleKeyDown}
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-xl border border-white/10 bg-[#10141a] p-5 shadow-2xl sm:rounded-xl sm:p-7"
-      >
-        <div className="flex items-start justify-between gap-4">
+      <div>
+        <header className="flex items-start justify-between gap-4 border-b border-cube-rule px-5 py-4 sm:px-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-400">
-              {algorithm.category} case
-            </p>
-            <h2
-              id="algorithm-detail-title"
-              className="mt-2 text-xl font-semibold text-white"
-            >
-              {algorithm.name}
-            </h2>
-            {algorithm.nickname && (
-              <p className="mt-1 text-sm text-slate-500">
-                {algorithm.nickname.join(' · ')}
-              </p>
-            )}
+            <h2 id="algorithm-detail-title" className="text-xl font-semibold tracking-tight">{algorithm.name}</h2>
+            {algorithm.nickname && <p className="mt-1 text-sm text-cube-muted">{algorithm.nickname.join(', ')}</p>}
           </div>
-          <button
-            type="button"
-            autoFocus
-            onClick={onClose}
-            aria-label="Close algorithm details"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
-          >
-            <X size={18} aria-hidden="true" />
+          <button type="button" aria-label="Close algorithm details" onClick={dismiss} className="ui-icon">
+            <X size={17} aria-hidden="true" />
           </button>
-        </div>
+        </header>
 
-        <section className="mt-6">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-            Case state
-          </h3>
-          <div className="mt-2 flex flex-col items-center rounded-md border border-white/[0.07] bg-[#0b0e12] p-4">
+        <div className="grid gap-6 p-5 sm:p-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <section aria-labelledby="case-state-heading">
+            <h3 id="case-state-heading" className="mb-2 text-sm font-medium">Case state</h3>
             <AlgorithmVisualization algorithm={algorithm} size="detail" />
-          </div>
-        </section>
-
-        <section className="mt-6">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-            Main algorithm
-          </h3>
-          <div className="mt-2 flex items-start justify-between gap-3 rounded-md border border-white/[0.07] bg-[#0b0e12] p-4">
-            <code className="min-w-0 break-words font-mono text-sm leading-7 text-slate-200">
-              {algorithm.notation}
-            </code>
-            <CopyButton
-              label="Copy main algorithm"
-              copied={copiedNotation === algorithm.notation}
-              onClick={() => copyNotation(algorithm.notation)}
-            />
-          </div>
-        </section>
-
-        <section className="mt-6">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-            Recognition
-          </h3>
-          <p className="mt-2 text-sm leading-6 text-slate-300">
-            {algorithm.recognition}
-          </p>
-        </section>
-
-        {algorithm.alternatives && algorithm.alternatives.length > 0 && (
-          <section className="mt-6">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-              Alternative algorithms
-            </h3>
-            <ul className="mt-2 space-y-2">
-              {algorithm.alternatives.map((notation, index) => (
-                <li
-                  key={notation}
-                  className="flex items-start justify-between gap-3 rounded-md border border-white/[0.06] bg-white/[0.02] p-3"
-                >
-                  <code className="min-w-0 break-words font-mono text-xs leading-6 text-slate-300">
-                    {notation}
-                  </code>
-                  <CopyButton
-                    label={`Copy alternative ${index + 1}`}
-                    copied={copiedNotation === notation}
-                    onClick={() => copyNotation(notation)}
-                  />
-                </li>
-              ))}
-            </ul>
           </section>
-        )}
 
-        {copyError && (
-          <p role="status" className="mt-4 text-sm text-rose-300">
-            Clipboard access is unavailable. Check your browser permissions and
-            try again.
-          </p>
-        )}
-        {copiedNotation && !copyError && (
-          <p role="status" className="mt-4 text-sm text-emerald-300">
-            Notation copied to clipboard.
-          </p>
-        )}
+          <div className="min-w-0">
+            <section aria-labelledby="main-algorithm-heading">
+              <h3 id="main-algorithm-heading" className="mb-2 text-sm font-medium">Main algorithm</h3>
+              <div className="flex items-center justify-between gap-2.5 rounded-control border border-cube-rule bg-cube-recess px-3 py-2">
+                <code translate="no" className="min-w-0 font-data text-sm leading-6 wrap-break-word">{algorithm.notation}</code>
+                <CopyButton label="Copy main algorithm" copied={copiedNotation === algorithm.notation} onClick={() => copyNotation(algorithm.notation)} />
+              </div>
+            </section>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
-          <span
-            className={`text-xs ${
-              algorithm.verificationStatus === 'source-verified'
-                ? 'text-emerald-300'
-                : 'text-amber-300'
-            }`}
-          >
-            {algorithm.verificationStatus === 'source-verified'
-              ? 'Algorithm listed by reference source'
-              : 'Algorithm is unverified'}
-          </span>
-          <a
-            href={algorithm.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-300 transition-colors hover:text-cyan-200"
-          >
-            Source reference
-            <ExternalLink size={13} aria-hidden="true" />
-          </a>
+            <section className="mt-5" aria-labelledby="case-recognition-heading">
+              <h3 id="case-recognition-heading" className="text-sm font-medium">Recognition</h3>
+              <p className="mt-1 text-sm leading-relaxed text-cube-muted">{algorithm.recognition}</p>
+            </section>
+
+            {algorithm.alternatives && algorithm.alternatives.length > 0 && (
+              <section className="mt-5" aria-labelledby="alternative-algorithms-heading">
+                <h3 id="alternative-algorithms-heading" className="mb-2 text-sm font-medium">Alternative algorithms</h3>
+                <ul className="divide-y divide-cube-rule border-y border-cube-rule">
+                  {algorithm.alternatives.map((notation, index) => (
+                    <li key={notation} className="flex items-center justify-between gap-2.5 py-2">
+                      <code translate="no" className="min-w-0 font-data text-[13px] leading-6 wrap-break-word">{notation}</code>
+                      <CopyButton label={`Copy alternative ${index + 1}`} copied={copiedNotation === notation} onClick={() => copyNotation(notation)} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <p role="status" className={`mt-2 text-xs ${copyError ? 'text-cube-hold' : 'text-cube-muted'}`}>
+              {copyError ? 'Clipboard unavailable. Check browser permissions and try again.' : copiedNotation && 'Notation copied.'}
+            </p>
+          </div>
         </div>
+
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-cube-rule px-5 py-3 sm:px-6">
+          <span className="text-xs text-cube-muted">
+            {algorithm.verificationStatus === 'source-verified' ? 'Listed by the reference source' : 'Unverified algorithm'}
+          </span>
+          <a href={algorithm.sourceUrl} target="_blank" rel="noreferrer" className="ui-button text-xs hover:bg-cube-hover">
+            Source reference
+            <ExternalLink size={14} aria-hidden="true" />
+          </a>
+        </footer>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -179,17 +119,8 @@ type CopyButtonProps = {
 
 function CopyButton({ label, copied, onClick }: CopyButtonProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={copied ? `Copied: ${label}` : label}
-      className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-white/[0.08] text-slate-400 transition-colors hover:border-cyan-400/30 hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
-    >
-      {copied ? (
-        <Check size={14} aria-hidden="true" />
-      ) : (
-        <Copy size={14} aria-hidden="true" />
-      )}
+    <button type="button" onClick={onClick} aria-label={label} title={copied ? 'Copied' : label} className="ui-icon">
+      {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
     </button>
   )
 }

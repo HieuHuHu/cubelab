@@ -1,13 +1,13 @@
 # Roadmap
 
-[Progress and verification](PROGRESS.md) records the evidence for the current baseline. Priorities below are a proposed implementation order.
+Ship a usable desktop MVP early. The release should cover the core loop of opening the site, reading the scramble, timing a solve, and finding it again after reload. Use actual practice sessions to decide what to build next. [Progress and verification](PROGRESS.md) records the current baseline.
 
 ## Completed milestones
 
 | Milestone | Delivered scope |
 | --- | --- |
 | CFOP reference | 119 static F2L, OLL, and PLL cases, a Cross guide, search, category filters, favorites, case details, and lazy 3D previews. |
-| 3×3 practice timer | Practice scramble generation, Space and button timing, and saved solve history. |
+| 3×3 practice timer | Configurable Space hold-and-release, red/green readiness, button timing, random-state scrambles, a 2D scramble net, and saved solve history. |
 | Session tracking | Named sessions, manual penalties, best single, current ao5 and ao12, and legacy solve loading. |
 | Engineering handoff | Contributor instructions, a repo overview, architecture, this roadmap, and a verified baseline in the progress tracker. |
 
@@ -15,7 +15,6 @@
 
 | Priority | Milestone | Work and dependencies |
 | --- | --- | --- |
-| P0 | Protect solve data | Reproduce and fix cross-tab overwrites. Add regression coverage for concurrent writes, legacy migration, and penalty-aware statistics. Preserve existing saved sessions throughout. |
-| P1 | Harden library interactions | Improve preview recovery and modal keyboard behavior. Add a case-data check for unique IDs and compatible notation. Preview changes depend on browser checks for cards and details. |
-| P1 | Finish the practice workflow | Add inspection and session management controls such as rename and confirmed removal. Add backup export and validated import once the storage contract is stable. Evaluate random-state generation with a production-browser check. |
-| P2 | Expand the workspace | Build Statistics and then a Dashboard from the validated session data. Build Settings as persisted preferences become necessary. Extend the Cross guide into Learning after defining the lesson scope. |
+| P0 | Deploy the desktop MVP | Publish the Vite build to a static HTTPS host. On the hosted site, smoke-test direct Timer entry, scramble generation and preview, keyboard timing, persistence after reload, and the Algorithms route. |
+| P1 | Improve everyday practice | Use the deployed MVP to prioritize inspection, session rename, and local backup export. Add import after defining the backup format and validation behavior. Address library preview and keyboard issues that affect regular use. |
+| P2 | Expand when usage justifies it | Consider standalone Statistics, Dashboard, Learning, and Settings after the core workflow is in use. Revisit cross-tab writes, database migration, mobile-specific features, and bundle optimization when measured use makes them worthwhile. |

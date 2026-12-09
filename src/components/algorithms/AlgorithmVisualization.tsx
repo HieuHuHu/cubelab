@@ -77,23 +77,28 @@ function AlgorithmVisualization({
 
         player = new TwistyPlayer({
           puzzle: '3x3x3',
-          alg: algorithm.notation,
-          experimentalSetupAnchor: 'start',
-          visualization: '3D',
+          alg: isDetail ? algorithm.notation : undefined,
+          experimentalSetupAnchor: isDetail ? 'start' : undefined,
+          visualization: isDetail ? '3D' : '2D',
           experimentalSetupAlg: algorithm.visualizationSetup,
           experimentalDragInput: 'auto',
           background: 'none',
-          controlPanel: 'bottom-row',
+          colorScheme: isDetail ? 'dark' : undefined,
+          hintFacelets: 'none',
+          controlPanel: isDetail ? 'bottom-row' : 'none',
           cameraLatitude: 25,
           cameraLongitude: 35,
         })
         player.style.display = 'block'
-        player.style.width = '384px'
-        player.style.height = '256px'
-        player.style.transform = `scale(${isDetail ? 2 / 3 : 0.26})`
-        player.style.transformOrigin = 'top left'
+        player.style.width = '100%'
+        player.style.height = '100%'
         player.setAttribute('aria-label', `${algorithm.name} case cube state`)
         playerMount.appendChild(player)
+
+        if (!isDetail) {
+          setReady(true)
+          return
+        }
 
         let canvas: HTMLCanvasElement | undefined
         for (let attempt = 0; attempt < 50 && !cancelled; attempt += 1) {
@@ -135,49 +140,39 @@ function AlgorithmVisualization({
   }, [algorithm.name, algorithm.notation, algorithm.visualizationSetup, isDetail, visible])
 
   const dimensions = isDetail
-    ? 'h-64 w-full max-w-sm'
-    : 'h-[100px] w-[100px] shrink-0'
+    ? 'h-64 w-full'
+    : 'size-[76px] shrink-0 sm:size-[104px]'
 
   return (
     <div
       ref={containerRef}
-      role="img"
+      role={isDetail ? 'group' : 'img'}
       aria-label={
         algorithm.visualizationSetup
           ? `${algorithm.name} cube case visualization`
           : `${algorithm.name} case visualization unavailable`
       }
-      className={`relative overflow-hidden rounded-md border border-white/[0.08] bg-[#0b0e12] ${dimensions}`}
+      className={`relative overflow-hidden rounded-control border border-cube-rule bg-cube-recess ${dimensions}`}
     >
-      {algorithm.visualizationSetup && !failed && (
+      {algorithm.visualizationSetup && (
         <div
           ref={playerMountRef}
-          aria-hidden="true"
+          aria-hidden={isDetail ? undefined : true}
           className="absolute inset-0 overflow-hidden"
         />
       )}
       {(!algorithm.visualizationSetup || failed || !ready) && (
-        <div className="flex h-full flex-col items-center justify-center gap-1 text-slate-600">
+        <div className="pointer-events-none flex h-full flex-col items-center justify-center gap-1 text-cube-muted">
           <Box size={isDetail ? 24 : 18} strokeWidth={1.5} aria-hidden="true" />
-          <span className="px-1 text-center text-[9px] leading-3">
+          <span className="px-1 text-center text-[10px] leading-3">
             {failed || !algorithm.visualizationSetup
               ? 'Case preview unavailable'
-              : 'Loading case preview'}
+              : 'Loading…'}
           </span>
         </div>
       )}
-      {algorithm.visualizationSetup && !failed && ready && (
-        <>
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-[#0b0e12] ${isDetail ? 'h-10' : 'h-4'}`}
-          />
-          {isDetail && (
-            <div className="pointer-events-none absolute left-2 top-2 z-10 text-[10px] text-slate-500">
-              Drag to rotate
-            </div>
-          )}
-        </>
+      {isDetail && !failed && ready && (
+        <p className="pointer-events-none absolute top-2 left-2 text-xs text-cube-muted">Drag to rotate</p>
       )}
     </div>
   )

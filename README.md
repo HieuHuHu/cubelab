@@ -5,7 +5,7 @@ CubeLab is a 3×3 speedcubing practice site. Use the CFOP library to look up cas
 ## Features
 
 - **Algorithms** includes 41 F2L, 57 OLL, and 21 PLL cases, plus a Cross guide. Search by case name, nickname, or main notation. Filter by category or favorites, open case details, and copy moves. Case previews use cubing.js.
-- **Timer** generates 25-move practice scrambles. Start and stop with Space or the on-screen button, group solves into named sessions, and edit each solve’s OK, +2, or DNF result. The timer shows the solve count, best single, and current ao5 and ao12.
+- **Timer** generates cubing.js random-state 3×3 scrambles and displays a 2D cube net. Hold Space until the timer turns green, then release to start. Press Space to stop. The hold defaults to 300 ms and is adjustable in the timer. You can also use the on-screen button. Named sessions keep solve history, OK/+2/DNF penalties, best single, and current ao5 and ao12.
 - Favorites and completed solves persist in local storage for the current browser and site origin.
 
 ## Local development

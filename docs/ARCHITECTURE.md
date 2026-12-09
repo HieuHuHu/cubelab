@@ -23,11 +23,13 @@ CubeLab is a static React single-page app. Vite builds the client, Tailwind CSS 
 | `TimerData` and `cubelab:timer-sessions` | JSON object with a numeric `activeId` and `sessions`. Each session has a numeric ID, name, and newest-first solves. The timer writes the full object on a solve, penalty edit, session creation, or session switch. |
 | `Solve` | Raw `durationMs`, scramble string, `recordedAt` as epoch milliseconds, and penalty `ok`, `+2`, or `dnf`. A penalty changes the effective time without editing the raw duration. |
 | `cubelab:solve-history` | Legacy solve array. If the current session payload has no usable sessions, the reader loads valid legacy solves into `3×3 Practice` and defaults missing penalties to `ok`. The next timer write saves the new shape. |
+| `cubelab:timer-space-hold-ms` | Keyboard hold preference in milliseconds, stored separately from session data. The default is 300 ms. |
 
 ## Runtime decisions and limitations
 
 - Search runs in memory over case names, nicknames, and main notation. Source status is stored metadata. The app does not fetch or verify source pages at runtime.
 - [AlgorithmVisualization.tsx](../src/components/algorithms/AlgorithmVisualization.tsx) dynamically imports `TwistyPlayer`. It mounts players on viewport and document visibility, waits for a canvas, and removes players during cleanup. The preview depends on working browser 3D rendering. Its fallback is a text placeholder.
-- Timer duration uses the monotonic `performance.now()` clock. Animation frames refresh the running display. Scrambles are 25 random face turns that avoid consecutive moves on the same axis. The generator is for practice and does not sample uniform random cube states.
+- Timer duration uses the monotonic `performance.now()` clock. Animation frames refresh the running display. The Space handler arms on keydown, changes from red to green when the hold duration elapses, starts on release, and stops on the next press. Losing window focus cancels an armed hold.
+- A dedicated Vite module worker calls cubing.js `randomScrambleForEvent('333')`. The timer waits for a current scramble before starting and offers a retry after generation fails. The preview uses a lazy cubing.js 2D player with the same scramble as its setup algorithm.
 - Current ao5 and ao12 use the newest five or twelve solves, convert to centiseconds, drop one fastest and one slowest, and round the mean. A DNF ranks as the worst time. Two or more DNFs in the window produce a DNF average. Best single considers finite adjusted times.
 - Storage is synchronous and scoped to the browser and origin. There is no cross-tab merge, export, or sync. History renders every solve in the selected session. Dexie and Recharts are declared dependencies with no application imports.

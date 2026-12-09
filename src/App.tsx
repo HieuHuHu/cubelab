@@ -9,7 +9,7 @@ import AlgorithmSearch from './components/algorithms/AlgorithmSearch'
 import CrossLearningGuide from './components/algorithms/CrossLearningGuide'
 import Sidebar from './components/layout/Sidebar'
 import SolveTimer from './components/timer/SolveTimer'
-import { algorithmCounts, algorithms } from './data/algorithms'
+import { algorithms } from './data/algorithms'
 import type { AlgorithmCase } from './types/algorithm'
 
 const favoritesStorageKey = 'cubelab:algorithm-favorites'
@@ -29,9 +29,15 @@ function readFavoriteIds() {
 
 function App() {
   return (
-    <div className="min-h-screen bg-[#0b0e12] text-slate-100 lg:flex">
+    <div className="min-h-screen lg:flex">
+      <a href="#workspace-main" onClick={(event) => {
+        event.preventDefault()
+        document.getElementById('workspace-main')?.focus()
+      }} className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:bg-cube-panel focus:p-2">
+        Skip to content
+      </a>
       <Sidebar />
-      <main className="min-w-0 flex-1">
+      <main id="workspace-main" tabIndex={-1} className="min-w-0 flex-1">
         <Routes>
           <Route path="/timer" element={<SolveTimer />} />
           <Route path="*" element={<AlgorithmLibrary />} />
@@ -107,50 +113,16 @@ function AlgorithmLibrary() {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1440px] px-5 pb-12 sm:px-8 lg:px-10">
-        <div className="flex h-14 items-center border-b border-white/[0.07] text-xs font-medium tracking-[0.12em] text-slate-500">
-          <span>LIBRARY</span>
-          <span className="mx-3 text-slate-700">/</span>
-          <span className="text-slate-300">3×3 CFOP</span>
-        </div>
-
-        <header className="flex flex-col gap-6 pb-7 pt-9 sm:flex-row sm:items-end sm:justify-between sm:pt-12">
+      <div className="workspace-page">
+        <header className="workspace-header">
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cyan-400">
-              3x3 CFOP reference
-            </p>
-            <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-[2.15rem]">
-              3x3 Algorithms
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
-              A complete CFOP reference, with a guide for Cross and source
-              references for every algorithm case.
-            </p>
+            <h1 className="workspace-title">Algorithms</h1>
+            <p className="mt-1 text-sm text-cube-muted">3×3 CFOP reference</p>
           </div>
-          <div className="w-full sm:max-w-sm">
+          <div role="search" className="w-full sm:max-w-xs">
             <AlgorithmSearch value={searchQuery} onChange={setSearchQuery} />
           </div>
         </header>
-
-        <section
-          aria-label="CFOP library summary"
-          className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3"
-        >
-          <SummaryItem label="CFOP cases" value={algorithms.length.toString()} />
-          <SummaryItem
-            label="F2L / OLL / PLL"
-            value={`${algorithmCounts.F2L} / ${algorithmCounts.OLL} / ${algorithmCounts.PLL}`}
-          />
-          <SummaryItem
-            label="Source-checked algorithms"
-            value={algorithms
-              .filter(
-                (algorithm) =>
-                  algorithm.verificationStatus === 'source-verified',
-              )
-              .length.toString()}
-          />
-        </section>
 
         <section aria-label="Filter algorithms">
           <AlgorithmFilters
@@ -169,20 +141,20 @@ function AlgorithmLibrary() {
           </div>
         ) : (
           <>
-            <div className="mb-4 mt-6 flex items-center justify-between">
-              <h2 className="text-sm font-medium text-slate-300">
+            <div className="flex items-center justify-between gap-3 py-3">
+              <h2 className="text-sm font-medium text-cube-ink">
                 {activeCategory === 'All'
                   ? 'All CFOP cases'
                   : `${activeCategory} cases`}
               </h2>
-              <p className="text-xs text-slate-500" aria-live="polite">
+              <p className="text-xs text-cube-muted tabular-nums" aria-live="polite">
                 {filteredAlgorithms.length}{' '}
                 {filteredAlgorithms.length === 1 ? 'case' : 'cases'}
               </p>
             </div>
 
             {filteredAlgorithms.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid gap-px border-y border-cube-rule bg-cube-rule md:grid-cols-2">
                 {filteredAlgorithms.map((algorithm) => (
                   <AlgorithmCard
                     key={algorithm.id}
@@ -194,23 +166,18 @@ function AlgorithmLibrary() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-white/10 bg-[#10141a] px-6 py-14 text-center">
-                <div className="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-500">
-                  <span aria-hidden="true" className="font-mono text-lg">
-                    ∅
-                  </span>
-                </div>
-                <h3 className="text-sm font-semibold text-slate-200">
+              <div className="border-y border-cube-rule py-8">
+                <h3 className="text-sm font-semibold">
                   No cases found
                 </h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-cube-muted">
                   Try another search, clear the favorites filter, or choose a
                   different category.
                 </p>
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-5 text-sm font-medium text-cyan-400 transition-colors hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
+                  className="ui-button mt-4"
                 >
                   Clear filters
                 </button>
@@ -227,19 +194,6 @@ function AlgorithmLibrary() {
         />
       )}
     </>
-  )
-}
-
-function SummaryItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex min-h-[76px] items-center justify-between rounded-lg border border-white/[0.07] bg-[#10141a] px-4 py-3">
-      <span className="text-xs font-medium text-slate-500 sm:text-sm">
-        {label}
-      </span>
-      <span className="text-base font-semibold tabular-nums text-slate-100">
-        {value}
-      </span>
-    </div>
   )
 }
 
