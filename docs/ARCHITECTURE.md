@@ -1,35 +1,33 @@
 # Architecture
 
-CubeLab is a static React single-page app. Vite builds the client, Tailwind CSS is loaded through the Vite plugin and `src/index.css`, and there is no server, account system, or API. [main.tsx](../src/main.tsx) mounts React in Strict Mode with `HashRouter`. [App.tsx](../src/App.tsx) renders the shared sidebar and matches `#/timer` to the timer. The root and unmatched routes render the library.
+CubeLab is a static React 19 and TypeScript single-page app, built with Vite and styled with Tailwind CSS. React Router uses hash routes for Timer, Algorithms, Dashboard, Learning, Statistics, and Settings. The library remains the default route. New feature routes load on demand.
 
 ## Source layout
 
 | Path | Responsibility |
 | --- | --- |
-| `src/App.tsx` | Route shell and library state, including search, filters, favorites, and selected details. |
-| `src/components/layout/` | Sidebar and route links. |
-| `src/components/algorithms/` | Case cards, filters, search, case details, 3D preview, and Cross guide. |
-| `src/data/algorithms/` | Static F2L, OLL, and PLL datasets and aggregate counts. `src/data/algorithms.ts` re-exports the aggregate. |
-| `src/types/algorithm.ts` | Shared case model. |
-| `src/components/timer/` | Timer UI in `SolveTimer.tsx`. Models, storage reader, and time calculations in `solveSessions.ts`. |
-| `public/` and `src/index.css` | Static assets and global styles. |
+| `src/App.tsx`, `src/components/layout/` | Route shell, sidebar, workspace provider, and library views. |
+| `src/data/workspace.ts` | Workspace schema, legacy read path, backup validation and merge, and CSV serialization. |
+| `src/components/timer/` | Space controls, inspection and session actions, solve math, and the scramble worker and preview. |
+| `src/components/statistics/`, `src/components/dashboard/` | Recorded-activity summaries and shared Recharts visualizations. |
+| `src/components/algorithms/`, `src/components/learning/` | Case library, Cross guide, case previews, mastery, and trainer. |
+| `src/data/algorithms/`, `src/types/algorithm.ts` | Stable F2L, OLL, and PLL records and their model. |
+| `src/components/settings/`, `src/index.css` | Preferences and backup controls, shared design tokens and themes. |
 
-## Data and persistence
+## Workspace and backup
 
-| Model or key | Current contract |
-| --- | --- |
-| `AlgorithmCase` | Stable string ID, name, F2L/OLL/PLL category, case number, main notation, recognition text, source URL, and verification status. Optional fields cover nicknames, alternatives, visualization setup and metadata, and difficulty. Cross is a separate guide component. |
-| `cubelab:algorithm-favorites` | JSON array of case IDs. The library reads it on mount and writes it when favorites change. |
-| `TimerData` and `cubelab:timer-sessions` | JSON object with a numeric `activeId` and `sessions`. Each session has a numeric ID, name, and newest-first solves. The timer writes the full object on a solve, penalty edit, confirmed solve deletion, session creation, or session switch. |
-| `Solve` | Raw `durationMs`, scramble string, `recordedAt` as epoch milliseconds, and penalty `ok`, `+2`, or `dnf`. A penalty changes the effective time without editing the raw duration. |
-| `cubelab:solve-history` | Legacy solve array. If the current session payload has no usable sessions, the reader loads valid legacy solves into `3×3 Practice` and defaults missing penalties to `ok`. The next timer write saves the new shape. |
-| `cubelab:timer-space-hold-ms` | Keyboard hold preference in milliseconds, stored separately from session data. The default is 300 ms. |
+- `cubelab:workspace-v1` stores one versioned snapshot containing sessions, the last active session, favorites, learning status, and settings. The JSON backup uses the same schema. Each write persists the snapshot in one storage operation. Failed imports leave the active workspace intact.
+- Legacy `cubelab:timer-sessions`, `cubelab:solve-history`, `cubelab:algorithm-favorites`, and `cubelab:timer-space-hold-ms` are read when the new snapshot is unavailable. The first workspace write saves the new shape. The raw legacy keys remain in place.
+- Sessions use numeric IDs and a newest-first solve list. Each solve retains the raw duration in milliseconds, scramble, recording time, and OK/+2/DNF penalty. Expired inspections also set `inspectionExpired` and use a raw duration of zero, since the solve never started.
+- Merge matches sessions by ID and name first, then pairs remaining sessions by name. Duplicate solves match by recording time, raw duration, and scramble. Local penalties, learning states, active/default session, and preferences win conflicts. Favorites are combined. Replace uses the complete validated snapshot.
+- Learning states use stable case IDs, with a separate `cross` entry for the guide. The trainer draws from the F2L, OLL, and PLL dataset and uses the same static diagrams as the library. Cross practice uses a full scramble in Timer.
 
-## Runtime decisions and limitations
+## Timing and statistics
 
-- Search runs in memory over case names, nicknames, and main notation. Source status is stored metadata. The app does not fetch or verify source pages at runtime.
-- [AlgorithmVisualization.tsx](../src/components/algorithms/AlgorithmVisualization.tsx) generates 2D thumbnails on demand from the existing case setups. F2L shows the top, front, and right faces in an isometric view. OLL and PLL show the last layer from above, with orientation highlights or permutation arrows respectively. The detail dialog lazily mounts an interactive `TwistyPlayer` with a Play button. Thumbnails and playback share the same starting orientation, with yellow on U and white on D.
-- Timer duration uses the monotonic `performance.now()` clock. Animation frames refresh the running display. The Space handler arms on keydown, changes from red to green when the hold duration elapses, starts on release, and stops on the next press. Losing window focus cancels an armed hold.
-- A dedicated Vite module worker calls cubing.js `randomScrambleForEvent('333')`. The timer waits for a current scramble before starting and offers a retry after generation fails. The preview uses a lazy cubing.js 2D player with the same scramble as its setup algorithm.
-- Current ao5 and ao12 use the newest five or twelve solves, convert to centiseconds, drop one fastest and one slowest, and round the mean. A DNF ranks as the worst time. Two or more DNFs in the window produce a DNF average. Best single considers finite adjusted times.
-- Storage is synchronous and scoped to the browser and origin. There is no cross-tab merge, export, or sync. History renders every solve in the selected session. Dexie and Recharts are declared dependencies with no application imports.
+- The timer uses `performance.now()` for elapsed time and inspection. A Vite module worker generates cubing.js random-state scrambles. Cube previews are lazy-loaded. Library and Trainer diagrams use yellow on U and white on D.
+- Single times and finite means include +2, and DNFs are excluded from single-time records, means, and distributions. Ao5 and ao12 trim one fastest and one slowest attempt. Ao50 and ao100 trim 5% from each end, rounded up. DNFs rank last, and averages with DNFs left after trimming are recorded as DNF.
+- Best and rolling averages use consecutive attempts within each session. Statistics filters apply before computing a window. Incomplete windows and DNF averages produce gaps in charts. Dashboard practice duration sums raw timed attempts.
+
+## Boundaries
+
+Storage is browser-local and synchronous. Concurrent tabs can overwrite one another’s snapshots. The app has no accounts or backend. Interactive 3D Details depends on browser graphics support. The build retains the existing cubing.js 3D chunk-size warning.

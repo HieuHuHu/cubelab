@@ -1,32 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
-export const holdOptions = [100, 200, 300, 500, 750, 1000]
-const holdKey = 'cubelab:timer-space-hold-ms'
-
-function readHoldMs() {
-  try {
-    const value = Number(window.localStorage.getItem(holdKey))
-    if (holdOptions.includes(value)) return value
-  } catch {
-    // The setting is still usable for the current visit.
-  }
-  return 300
-}
-
-export function useSpaceTimer(canStart: boolean, running: boolean, toggleTimer: () => void) {
-  const [holdMs, setHoldMs] = useState(readHoldMs)
+export function useSpaceTimer(canStart: boolean, running: boolean, toggleTimer: () => void, holdMs: number, beginInspection: boolean, cancelInspection: () => void) {
   const [readiness, setReadiness] = useState<'idle' | 'holding' | 'ready'>('idle')
   const buttonRef = useRef<HTMLButtonElement>(null)
   const holdRef = useRef<{ started: number; duration: number; timeout: number } | null>(null)
-
-  function changeHoldMs(value: number) {
-    setHoldMs(value)
-    try {
-      window.localStorage.setItem(holdKey, String(value))
-    } catch {
-      // Keep the selected duration in memory when storage is unavailable.
-    }
-  }
 
   function cancelHold() {
     const hold = holdRef.current
@@ -39,6 +16,7 @@ export function useSpaceTimer(canStart: boolean, running: boolean, toggleTimer: 
 
   const keyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.key === 'Escape' || event.key === 'Tab') cancelHold()
+    if (event.key === 'Escape') cancelInspection()
 
     const target = event.target
     if (
@@ -53,7 +31,7 @@ export function useSpaceTimer(canStart: boolean, running: boolean, toggleTimer: 
     event.preventDefault()
     if (event.repeat || holdRef.current) return
 
-    if (running) {
+    if (running || (canStart && beginInspection)) {
       toggleTimer()
     } else if (canStart) {
       holdRef.current = {
@@ -97,5 +75,5 @@ export function useSpaceTimer(canStart: boolean, running: boolean, toggleTimer: 
     }
   }, [])
 
-  return { readiness, holdMs, changeHoldMs, buttonRef }
+  return { readiness, buttonRef, cancelHold }
 }

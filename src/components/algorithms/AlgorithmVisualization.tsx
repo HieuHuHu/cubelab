@@ -5,7 +5,7 @@ import { caseOrientation, caseThumbnail } from './caseThumbnail'
 
 type AlgorithmVisualizationProps = {
   algorithm: AlgorithmCase
-  size?: 'card' | 'detail'
+  size?: 'card' | 'detail' | 'trainer'
 }
 
 function AlgorithmVisualization({
@@ -158,14 +158,14 @@ function AlgorithmVisualization({
 
   const dimensions = isDetail
     ? 'h-64 w-full'
-    : 'size-[76px] shrink-0 sm:size-[104px]'
+    : size === 'trainer' ? 'size-44 shrink-0' : 'size-[76px] shrink-0 sm:size-[104px]'
 
   return (
     <div
       ref={containerRef}
       role={isDetail ? 'group' : 'img'}
       aria-label={
-        algorithm.visualizationSetup
+        size === 'trainer' ? 'Practice case cube diagram' : algorithm.visualizationSetup
           ? `${algorithm.name} cube case visualization`
           : `${algorithm.name} case visualization unavailable`
       }

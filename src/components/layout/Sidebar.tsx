@@ -11,10 +11,10 @@ import { NavLink } from 'react-router-dom'
 const navigationItems = [
   { label: 'Timer', icon: Clock3, to: '/timer' },
   { label: 'Algorithms', icon: BookOpen, to: '/' },
-  { label: 'Dashboard', icon: LayoutDashboard },
-  { label: 'Learning', icon: Box },
-  { label: 'Statistics', icon: BarChart3 },
-  { label: 'Settings', icon: Settings2 },
+  { label: 'Dashboard', icon: LayoutDashboard, to: '/dashboard' },
+  { label: 'Learning', icon: Box, to: '/learning' },
+  { label: 'Statistics', icon: BarChart3, to: '/statistics' },
+  { label: 'Settings', icon: Settings2, to: '/settings' },
 ]
 
 const navigationClass =
@@ -41,7 +41,6 @@ function Sidebar() {
         <ul className="flex gap-1 overflow-x-auto p-0.5 lg:flex-col lg:overflow-visible">
           {navigationItems.map(({ label, icon: Icon, to }) => (
             <li key={label} className="shrink-0">
-              {to ? (
                 <NavLink
                   to={to}
                   end
@@ -56,17 +55,6 @@ function Sidebar() {
                   <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                   <span>{label}</span>
                 </NavLink>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  title={`${label} coming soon`}
-                  className={`${navigationClass} cursor-not-allowed text-cube-muted opacity-60`}
-                >
-                  <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              )}
             </li>
           ))}
         </ul>

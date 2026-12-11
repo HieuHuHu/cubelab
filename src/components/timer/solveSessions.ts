@@ -5,9 +5,10 @@ export type Solve = {
   scramble: string
   recordedAt: number
   penalty: Penalty
+  inspectionExpired?: true
 }
 
-type Session = {
+export type Session = {
   id: number
   name: string
   solves: Solve[]
@@ -31,7 +32,7 @@ function readSolves(value: unknown): Solve[] {
       !Number.isFinite(solve.durationMs) || solve.durationMs < 0 ||
       !('scramble' in solve) || typeof solve.scramble !== 'string' ||
       !('recordedAt' in solve) || typeof solve.recordedAt !== 'number' ||
-      !Number.isFinite(solve.recordedAt)
+      !Number.isFinite(new Date(solve.recordedAt).getTime())
     ) {
       return []
     }
@@ -47,16 +48,18 @@ export function readTimerData(storage: Pick<Storage, 'getItem'>): TimerData {
   try {
     const saved: unknown = JSON.parse(storage.getItem(sessionsKey) ?? 'null')
     if (typeof saved === 'object' && saved && 'sessions' in saved && Array.isArray(saved.sessions)) {
+      const seen = new Set<number>()
       const sessions = saved.sessions.flatMap((session: unknown) => {
         if (
           typeof session !== 'object' || session === null ||
           !('id' in session) || typeof session.id !== 'number' ||
-          !Number.isSafeInteger(session.id) ||
+          !Number.isSafeInteger(session.id) || seen.has(session.id) ||
           !('name' in session) || typeof session.name !== 'string' ||
           !('solves' in session) || !Array.isArray(session.solves)
         ) {
           return []
         }
+        seen.add(session.id)
         return [{ id: session.id, name: session.name, solves: readSolves(session.solves) }]
       })
 
@@ -89,18 +92,55 @@ export function averageOf(solves: Solve[], count: number) {
   const times = solves.slice(0, count)
     .map(solve => Math.floor(solveTime(solve) / 10))
     .sort((a, b) => a - b)
-  const trimmed = times.slice(1, -1)
+  const trim = Math.ceil(count * 0.05)
+  const trimmed = times.slice(trim, -trim)
   return Math.round(trimmed.reduce((sum, time) => sum + time, 0) / trimmed.length) * 10
 }
 
-export function formatTime(durationMs: number | null) {
+export function bestAverage(solves: Solve[], count: number) {
+  if (solves.length < count) return null
+  let best = Infinity
+  for (let index = 0; index <= solves.length - count; index += 1) {
+    const average = averageOf(solves.slice(index, index + count), count)
+    if (average !== null) best = Math.min(best, average)
+  }
+  return best
+}
+
+export function summarizeSolves(solves: Solve[]) {
+  let best = Infinity
+  let worst = 0
+  let total = 0
+  let finished = 0
+  let rawTime = 0
+  for (const solve of solves) {
+    rawTime += solve.durationMs
+    const time = solveTime(solve)
+    if (!Number.isFinite(time)) continue
+    best = Math.min(best, time)
+    worst = Math.max(worst, time)
+    total += time
+    finished += 1
+  }
+  return {
+    count: solves.length,
+    dnf: solves.length - finished,
+    rawTime,
+    best: finished ? best : null,
+    worst: finished ? worst : null,
+    mean: finished ? total / finished : null,
+  }
+}
+
+export function formatTime(durationMs: number | null, precision: 1 | 2 | 3 = 2) {
   if (durationMs === null) return '—'
   if (durationMs === Infinity) return 'DNF'
 
-  const centiseconds = Math.floor(durationMs / 10)
-  const minutes = Math.floor(centiseconds / 6000)
-  const seconds = Math.floor(centiseconds / 100) % 60
-  const fraction = String(centiseconds % 100).padStart(2, '0')
+  const unitsPerSecond = 10 ** precision
+  const units = Math.floor(durationMs / (1000 / unitsPerSecond))
+  const minutes = Math.floor(units / (60 * unitsPerSecond))
+  const seconds = Math.floor(units / unitsPerSecond) % 60
+  const fraction = String(units % unitsPerSecond).padStart(precision, '0')
   return minutes
     ? `${minutes}:${String(seconds).padStart(2, '0')}.${fraction}`
     : `${seconds}.${fraction}`

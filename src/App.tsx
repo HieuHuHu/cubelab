@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import AlgorithmCard from './components/algorithms/AlgorithmCard'
 import AlgorithmDetail from './components/algorithms/AlgorithmDetail'
@@ -7,27 +7,24 @@ import AlgorithmFilters, {
 } from './components/algorithms/AlgorithmFilters'
 import AlgorithmSearch from './components/algorithms/AlgorithmSearch'
 import CrossLearningGuide from './components/algorithms/CrossLearningGuide'
+import { useWorkspace } from './data/workspaceContext'
+import WorkspaceProvider from './components/layout/WorkspaceProvider'
 import Sidebar from './components/layout/Sidebar'
 import SolveTimer from './components/timer/SolveTimer'
 import { algorithms } from './data/algorithms'
 import type { AlgorithmCase } from './types/algorithm'
 
-const favoritesStorageKey = 'cubelab:algorithm-favorites'
-
-function readFavoriteIds() {
-  try {
-    const parsed: unknown = JSON.parse(
-      window.localStorage.getItem(favoritesStorageKey) ?? '[]',
-    )
-    return Array.isArray(parsed)
-      ? parsed.filter((value): value is string => typeof value === 'string')
-      : []
-  } catch {
-    return []
-  }
-}
+const LearningPage = lazy(() => import('./components/learning/LearningPage'))
+const DashboardPage = lazy(() => import('./components/dashboard/DashboardPage'))
+const StatisticsPage = lazy(() => import('./components/statistics/StatisticsPage'))
+const SettingsPage = lazy(() => import('./components/settings/SettingsPage'))
 
 function App() {
+  return <WorkspaceProvider><WorkspaceLayout /></WorkspaceProvider>
+}
+
+function WorkspaceLayout() {
+  const { storageError } = useWorkspace()
   return (
     <div className="min-h-screen lg:flex">
       <a href="#workspace-main" onClick={(event) => {
@@ -38,10 +35,17 @@ function App() {
       </a>
       <Sidebar />
       <main id="workspace-main" tabIndex={-1} className="min-w-0 flex-1">
-        <Routes>
-          <Route path="/timer" element={<SolveTimer />} />
-          <Route path="*" element={<AlgorithmLibrary />} />
-        </Routes>
+        {storageError && <p role="status" className="border-b border-cube-rule px-4 py-2 text-sm text-cube-hold">Browser storage is unavailable. Export a backup to keep your changes.</p>}
+        <Suspense fallback={<p role="status" className="workspace-page text-sm text-cube-muted">Loading…</p>}>
+          <Routes>
+            <Route path="/learning" element={<LearningPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/statistics" element={<StatisticsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/timer" element={<SolveTimer />} />
+            <Route path="*" element={<AlgorithmLibrary />} />
+          </Routes>
+        </Suspense>
       </main>
     </div>
   )
@@ -52,20 +56,9 @@ function AlgorithmLibrary() {
     useState<AlgorithmCategoryFilter>('All')
   const [searchQuery, setSearchQuery] = useState('')
   const [favoriteOnly, setFavoriteOnly] = useState(false)
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(readFavoriteIds)
+  const { workspace: { favorites: favoriteIds }, update } = useWorkspace()
   const [selectedAlgorithm, setSelectedAlgorithm] =
     useState<AlgorithmCase | null>(null)
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(
-        favoritesStorageKey,
-        JSON.stringify(favoriteIds),
-      )
-    } catch {
-      // Keep favorites usable for the current visit when storage is blocked.
-    }
-  }, [favoriteIds])
 
   const filteredAlgorithms = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
@@ -98,11 +91,12 @@ function AlgorithmLibrary() {
   }
 
   function toggleFavorite(id: string) {
-    setFavoriteIds((current) =>
-      current.includes(id)
-        ? current.filter((favoriteId) => favoriteId !== id)
-        : [...current, id],
-    )
+    update(current => ({
+      ...current,
+      favorites: current.favorites.includes(id)
+        ? current.favorites.filter(favoriteId => favoriteId !== id)
+        : [...current.favorites, id],
+    }))
   }
 
   function clearFilters() {

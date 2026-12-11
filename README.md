@@ -1,29 +1,36 @@
 # CubeLab
 
-CubeLab is a 3×3 speedcubing practice site. Use the CFOP library to look up cases and the timer to record practice solves by session.
+CubeLab is a browser-based 3×3 speedcubing workspace for timing solves, reviewing practice, and learning CFOP.
 
 ## Features
 
-- **Algorithms** includes 41 F2L, 57 OLL, and 21 PLL cases, plus a Cross guide. Search by case name, nickname, or main notation. Filter by category or favorites, open case details, and copy moves. Case previews use cubing.js.
-- **Timer** generates cubing.js random-state 3×3 scrambles and displays a 2D cube net. Hold Space until the timer turns green, then release to start. Press Space to stop. The hold defaults to 300 ms and is adjustable in the timer. You can also use the on-screen button. Named sessions keep solve history, OK/+2/DNF penalties, best single, and current ao5 and ao12.
-- Favorites and completed solves persist in local storage for the current browser and site origin.
+- **Timer.** Random-state scrambles, a 2D scramble diagram, configurable Space hold, optional 15-second inspection, penalties, and session management. Review single times, mean, best ao5 and ao12, and current averages through ao100.
+- **Dashboard and Statistics.** See practice totals, recent activity, personal records, progression, rolling averages, and time distribution. Filter Statistics by session and dates.
+- **Algorithms and Learning.** Search 119 F2L, OLL, and PLL cases, favor cases, copy moves, and play algorithms in 3D. Follow the Cross guide, track mastery by category, and practice random, selected, or favorite cases with the answer hidden until reveal.
+- **Settings and backups.** Set hold duration, inspection, timer precision, default session, and light, dark, or system theme. Export solves as CSV or save a JSON backup of the workspace. Import JSON with a choice to merge or replace local data.
+
+## Practice
+
+With inspection off, hold **Space** until the timer turns green, release to start, and press **Space** to stop. With inspection on, tap **Space** to start inspection, then hold and release to start the solve. Inspection adds +2 from 15 seconds and records a DNF at 17 seconds. Press **Escape** to cancel an active inspection. On-screen buttons support the same workflow.
+
+Solves and preferences live in this browser and site origin. Export a JSON backup before switching browsers or clearing site data. Merge preserves local settings and conflicting records. Replace restores the settings and data in the selected backup.
 
 ## Local development
 
-Use Node.js 24 and npm. The baseline was verified with Node.js 24.16.0 and npm 11.13.0.
+Use Node.js 24 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL shown by Vite. The root opens Algorithms. Select **Timer** in the sidebar for practice.
+Open the URL shown by Vite. CubeLab opens Algorithms. Use the sidebar to switch views.
 
 | Command | Purpose |
 | --- | --- |
 | `npm run lint` | Run ESLint. |
-| `npm run build` | Check TypeScript and write the production site to `dist/`. |
-| `npm run preview` | Serve the production build locally after building it. |
+| `npm run build` | Check TypeScript and write the static site to `dist/`. |
+| `npm run preview` | Serve the built site for local verification. |
 
 ## Project documentation
 

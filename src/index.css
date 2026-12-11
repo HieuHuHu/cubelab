@@ -10,6 +10,7 @@
   --color-cube-ink: #edefec;
   --color-cube-muted: #abb1ad;
   --color-cube-accent: #bdcec4;
+  --color-cube-chart-secondary: #b3afd9;
   --color-cube-ready: #8ccea4;
   --color-cube-hold: #f0918a;
   --font-data: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
@@ -29,6 +30,22 @@
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-weight: 400;
+}
+
+:root[data-theme="light"] {
+  --color-cube-base: #f6f7f5;
+  --color-cube-panel: #ffffff;
+  --color-cube-recess: #edf0ed;
+  --color-cube-hover: #e2e8e3;
+  --color-cube-rule: #ccd4ce;
+  --color-cube-control: #849087;
+  --color-cube-ink: #19231d;
+  --color-cube-muted: #4d5d52;
+  --color-cube-accent: #355e48;
+  --color-cube-chart-secondary: #62518b;
+  --color-cube-ready: #247248;
+  --color-cube-hold: #a63432;
+  color-scheme: light;
 }
 
 * {
@@ -104,5 +121,18 @@ input[type="search"]::-webkit-search-cancel-button {
 
   .ui-primary {
     @apply border-transparent bg-cube-accent text-cube-recess enabled:hover:bg-cube-ink;
+  }
+
+  .workspace-section-title {
+    @apply mb-3 text-base font-semibold tracking-tight text-balance;
+  }
+
+  .learning-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 8rem;
+  }
+
+  .settings-row {
+    @apply flex flex-wrap items-center justify-between gap-3 py-3 text-sm;
   }
 }
