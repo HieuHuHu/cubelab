@@ -1,11 +1,13 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useSearchParams } from 'react-router-dom'
 import AlgorithmCard from './components/algorithms/AlgorithmCard'
 import AlgorithmDetail from './components/algorithms/AlgorithmDetail'
 import AlgorithmFilters, {
   type AlgorithmCategoryFilter,
 } from './components/algorithms/AlgorithmFilters'
 import AlgorithmSearch from './components/algorithms/AlgorithmSearch'
+import { defaultPuzzle, isPuzzleId } from './data/puzzles'
+import ReferenceSelectors from './components/algorithms/ReferenceSelectors'
 import CrossLearningGuide from './components/algorithms/CrossLearningGuide'
 import { useWorkspace } from './data/workspaceContext'
 import WorkspaceProvider from './components/layout/WorkspaceProvider'
@@ -14,6 +16,7 @@ import SolveTimer from './components/timer/SolveTimer'
 import { algorithms } from './data/algorithms'
 import type { AlgorithmCase } from './types/algorithm'
 
+const PuzzleReference = lazy(() => import('./components/algorithms/PuzzleReference'))
 const LearningPage = lazy(() => import('./components/learning/LearningPage'))
 const DashboardPage = lazy(() => import('./components/dashboard/DashboardPage'))
 const StatisticsPage = lazy(() => import('./components/statistics/StatisticsPage'))
@@ -52,6 +55,14 @@ function WorkspaceLayout() {
 }
 
 function AlgorithmLibrary() {
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('puzzle')
+  const puzzle = isPuzzleId(requested) ? requested : defaultPuzzle
+  if (puzzle !== '333') return <PuzzleReference puzzle={puzzle} />
+  return <CfopLibrary onPuzzle={value => setParams({ puzzle: value }, { replace: true })} />
+}
+
+function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles').PuzzleId) => void }) {
   const [activeCategory, setActiveCategory] =
     useState<AlgorithmCategoryFilter>('All')
   const [searchQuery, setSearchQuery] = useState('')
@@ -113,6 +124,7 @@ function AlgorithmLibrary() {
             <h1 className="workspace-title">Algorithms</h1>
             <p className="mt-1 text-sm text-cube-muted">3×3 CFOP reference</p>
           </div>
+          <ReferenceSelectors puzzle="333" method="cfop" onPuzzle={onPuzzle} onMethod={() => {}} />
           <div role="search" className="w-full sm:max-w-xs">
             <AlgorithmSearch value={searchQuery} onChange={setSearchQuery} />
           </div>
@@ -150,7 +162,7 @@ function AlgorithmLibrary() {
             {filteredAlgorithms.length > 0 ? (
               <div className="grid gap-px border-y border-cube-rule bg-cube-rule md:grid-cols-2">
                 {filteredAlgorithms.map((algorithm) => (
-                  <AlgorithmCard
+                  <AlgorithmCard<AlgorithmCase>
                     key={algorithm.id}
                     algorithm={algorithm}
                     favorite={favoriteIds.includes(algorithm.id)}

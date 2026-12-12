@@ -1,8 +1,10 @@
 import { BookOpen, Box, Clock3 } from 'lucide-react'
 import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useWorkspace } from '../../data/workspaceContext'
-import { formatTime, solveTime } from '../timer/solveSessions'
+import { defaultPuzzle, isPuzzleId, puzzles } from '../../data/puzzles'
+import PuzzleSelect from '../layout/PuzzleSelect'
+import { formatTime, selectPuzzle, solveTime } from '../timer/solveSessions'
 import MetricStrip from '../statistics/MetricStrip'
 import PracticeChart from '../statistics/PracticeChart'
 import { practiceStats } from '../statistics/practiceStats'
@@ -18,21 +20,32 @@ function practiceDuration(ms: number) {
 }
 
 export default function DashboardPage() {
-  const { workspace: { timer } } = useWorkspace()
-  const stats = useMemo(() => practiceStats(timer.sessions), [timer.sessions])
-  const activity = stats.points.slice(-8).reverse()
+  const { workspace: { timer }, update } = useWorkspace()
+  const [params, setParams] = useSearchParams()
+  const activity = useMemo(() => timer.sessions.flatMap(session => session.solves.map((solve, index) => ({
+    solve, session, key: `${session.id}:${index}`,
+  }))).sort((a, b) => b.solve.recordedAt - a.solve.recordedAt).slice(0, 8), [timer.sessions])
+  const lastPuzzle = activity[0]?.session.puzzle ?? timer.sessions.find(session => session.id === timer.activeId)?.puzzle ?? defaultPuzzle
+  const filter = params.get('puzzle')
+  const puzzle = isPuzzleId(filter) ? filter : lastPuzzle
+  const stats = useMemo(() => practiceStats(timer.sessions, puzzle), [timer.sessions, puzzle])
+
+  function openTimer(id: typeof puzzle) {
+    update(current => ({ ...current, timer: selectPuzzle(current.timer, id) }))
+  }
 
   return (
     <div className="workspace-page">
       <header className="workspace-header">
         <h1 className="workspace-title">Dashboard</h1>
         <nav aria-label="Practice shortcuts" className="flex flex-wrap items-center gap-2">
-          <Link className="ui-button ui-primary" to="/timer"><Clock3 size={16} aria-hidden="true" /> Timer</Link>
-          <Link className="ui-button" to="/"><BookOpen size={16} aria-hidden="true" /> Algorithms</Link>
-          <Link className="ui-button" to="/learning?view=trainer"><Box size={16} aria-hidden="true" /> Training</Link>
+          <Link className="ui-button ui-primary" to="/timer" onClick={() => openTimer(lastPuzzle)}><Clock3 size={16} aria-hidden="true" /> Timer / {puzzles[lastPuzzle].name}</Link>
+          <Link className="ui-button" to={`/?puzzle=${puzzle}`}><BookOpen size={16} aria-hidden="true" /> Algorithms</Link>
+          <Link className="ui-button" to={`/learning?puzzle=${puzzle}&view=trainer`}><Box size={16} aria-hidden="true" /> Training</Link>
         </nav>
       </header>
-      <MetricStrip label="Practice totals and personal records" metrics={[
+      <div className="mb-3"><PuzzleSelect value={puzzle} onChange={value => setParams({ puzzle: value })} /></div>
+      <MetricStrip label={`${puzzles[puzzle].name} practice totals and personal records`} metrics={[
         ['Total solves', stats.count.toLocaleString()],
         ['Practice time', practiceDuration(stats.rawTime)],
         ['Best single', formatTime(stats.best)],
@@ -43,7 +56,7 @@ export default function DashboardPage() {
         <section aria-labelledby="recent-trend" className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 id="recent-trend" className="text-base font-semibold">Recent Performance</h2>
-            <Link to="/statistics" className="text-sm text-cube-accent hover:underline">View Statistics</Link>
+            <Link to={`/statistics?puzzle=${puzzle}`} className="text-sm text-cube-accent hover:underline">View Statistics</Link>
           </div>
           <p className="mb-3 text-sm text-cube-muted">Adjusted times from the latest 50 attempts.</p>
           <PracticeChart points={stats.points.slice(-50)} kind="single" compact />
@@ -52,11 +65,11 @@ export default function DashboardPage() {
           <h2 id="activity" className="workspace-section-title">Recent Practice</h2>
           {activity.length ? (
             <ul className="divide-y divide-cube-rule border-y border-cube-rule">
-              {activity.map(({ attempt, session, solve }) => (
-                <li key={attempt} className="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 py-2.5 text-sm">
+              {activity.map(({ key, session, solve }) => (
+                <li key={key} className="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 py-2.5 text-sm">
                   <span className="font-data tabular-nums">{formatTime(solveTime(solve))}{solve.penalty === '+2' ? '+' : ''}</span>
                   <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                    <span className="wrap-anywhere">{session}</span>
+                    <span className="wrap-anywhere">{puzzles[session.puzzle].name} / {session.name}</span>
                     <time className="text-xs text-cube-muted" dateTime={new Date(solve.recordedAt).toISOString()}>{activityDate.format(solve.recordedAt)}</time>
                   </div>
                 </li>
@@ -64,7 +77,7 @@ export default function DashboardPage() {
             </ul>
           ) : <div className="border-y border-cube-rule py-5 text-sm text-cube-muted">
             Record your first solve to start tracking practice.
-            <div><Link to="/timer" className="ui-button mt-3">Open Timer</Link></div>
+            <div><Link to="/timer" className="ui-button mt-3" onClick={() => openTimer(puzzle)}>Open Timer</Link></div>
           </div>}
         </section>
       </div>

@@ -1,5 +1,15 @@
 # Progress
 
+**2026-12-12** · Multi-puzzle workspace verified in the local production preview.
+
+- **Timer and previews.** Generated and rendered scrambles for 2×2 through 7×7, Pyraminx, Skewb, Megaminx, Square-1, and Clock. In the browser, matched each SVG to its actual cubing.js player state and notation, saved a solve for every puzzle, and verified puzzle changes were disabled during solves. Also checked rapid switching, last session selection, and reload. A narrow-screen Megaminx check retained all seven notation lines without horizontal overflow.
+- **Records.** Checked Statistics filters for all 11 puzzles and Dashboard activity across puzzles. Direct checks confirmed independent means, rolling averages, and distributions with +2, DNF, and insufficient attempts.
+- **Cases and guides.** Preserved the 119 CFOP cases and added 24 source-linked starter cases. Applied the setup and solution in cubing.js for each new case. Additional checks covered legal Square-1 slices, center-color preservation in reduction drills, and the wing targets in parity cases. Opened every puzzle’s reference and exercised diagram-first Pyraminx training, separate mastery, and Square-1 playback. Clock uses a guide.
+- **Backups.** Verified v1 migration to 3×3 with legacy IDs, raw durations, penalties, favorites, mastery, and settings. Verified repeat merge, same-name sessions across different puzzles, invalid puzzle rejection, a byte-identical v2 round trip, and puzzle labels in CSV. The browser test used a disposable file object in the import control and captured export payloads.
+- **Checks.** ESLint and the production build passed. Vite still reports the existing ~504 kB cubing.js 3D bundle warning.
+
+## Previous core verification
+
 **2026-12-11** · Core workspace modules implemented and exercised in a local production preview.
 
 | Module | Delivered | Verification |
@@ -17,10 +27,10 @@ Both `npm run lint` and `npm run build` passed after each module and after integ
 ## Remaining limits
 
 - Local storage is scoped to one browser and origin. Concurrent tabs can still overwrite snapshots.
-- Cross uses guide-based practice and the Timer’s scramble. Random case selection covers F2L, OLL, and PLL.
+- Cross and Clock use guide-based practice with Timer scrambles. The new case libraries cover starter drills. Some case diagrams show a representative state obtained by reversing the sourced solution from solved.
 - The browser test supplied a disposable File to the real import input, captured the generated download Blobs, and exercised both confirmation outcomes. The native file chooser and OS-level save prompt were outside this test.
 - Interactive 3D Details depends on browser graphics support. There is no checked-in automated test suite or CI workflow.
 
 ## Recommended next task
 
-Smoke-test timing, charts, mastery, and the native backup file picker on the deployed production origin with disposable data.
+Smoke-test the multi-puzzle build on the deployed production origin with disposable data, including the native backup file picker.

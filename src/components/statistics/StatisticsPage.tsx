@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { defaultPuzzle, isPuzzleId } from '../../data/puzzles'
+import PuzzleSelect from '../layout/PuzzleSelect'
 import { useWorkspace } from '../../data/workspaceContext'
-import { formatTime, summarizeSolves } from '../timer/solveSessions'
+import { formatTime, selectPuzzle, summarizeSolves } from '../timer/solveSessions'
 import MetricStrip from './MetricStrip'
 import PracticeChart from './PracticeChart'
 import { practiceStats } from './practiceStats'
@@ -15,25 +17,29 @@ function dateStart(value: string, dayOffset = 0) {
 }
 
 export default function StatisticsPage() {
-  const { workspace: { timer } } = useWorkspace()
+  const { workspace: { timer }, update } = useWorkspace()
   const [params, setParams] = useSearchParams()
+  const requestedPuzzle = params.get('puzzle')
+  const puzzle = isPuzzleId(requestedPuzzle) ? requestedPuzzle : defaultPuzzle
+  const puzzleSessions = useMemo(() => timer.sessions.filter(session => session.puzzle === puzzle), [timer.sessions, puzzle])
   const sessionId = params.get('session') ?? ''
   const from = params.get('from') ?? ''
   const to = params.get('to') ?? ''
   const start = dateStart(from)
   const end = dateStart(to, 1)
   const invalidRange = (start !== null && end !== null && start >= end)
-  const sessions = useMemo(() => timer.sessions
+  const sessions = useMemo(() => puzzleSessions
     .filter(({ id }) => !sessionId || String(id) === sessionId)
     .map(session => ({
       ...session,
       solves: session.solves.filter(({ recordedAt }) =>
         (start === null || recordedAt >= start) && (end === null || recordedAt < end)),
-    })), [timer.sessions, sessionId, start, end])
-  const summary = useMemo(() => practiceStats(sessions), [sessions])
+    })), [puzzleSessions, sessionId, start, end])
+  const summary = useMemo(() => practiceStats(sessions, puzzle), [sessions, puzzle])
 
   function changeFilter(key: string, value: string) {
     const next = new URLSearchParams(params)
+    if (key === 'puzzle') next.delete('session')
     if (value) next.set(key, value)
     else next.delete(key)
     setParams(next, { replace: true })
@@ -44,11 +50,12 @@ export default function StatisticsPage() {
       <header className="workspace-header">
         <h1 className="workspace-title">Statistics</h1>
         <div className="flex flex-wrap items-center gap-3 text-sm text-cube-muted">
+          <PuzzleSelect value={puzzle} onChange={value => changeFilter('puzzle', value)} />
           <label className="flex items-center gap-2">Session
             <select name="session" className="ui-field max-w-46" value={sessionId} onChange={event => changeFilter('session', event.target.value)}>
               <option value="">All sessions</option>
-              {timer.sessions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-              {sessionId && !timer.sessions.some(({ id }) => String(id) === sessionId) && <option value={sessionId}>Session unavailable</option>}
+              {puzzleSessions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              {sessionId && !puzzleSessions.some(({ id }) => String(id) === sessionId) && <option value={sessionId}>Session unavailable</option>}
             </select>
           </label>
           <label className="flex items-center gap-2">From
@@ -57,14 +64,14 @@ export default function StatisticsPage() {
           <label className="flex items-center gap-2">To
             <input type="date" name="to" className="ui-field" value={to} onChange={event => changeFilter('to', event.target.value)} />
           </label>
-          {params.size > 0 && <button type="button" className="ui-button" onClick={() => setParams({}, { replace: true })}>Clear Filters</button>}
+          {(sessionId || from || to) && <button type="button" className="ui-button" onClick={() => setParams({ puzzle }, { replace: true })}>Clear Filters</button>}
         </div>
       </header>
       {invalidRange ? <p role="status" className="text-sm text-cube-hold">Choose an end date on or after the start date.</p>
         : !summary.count ? (
           <div className="border-y border-cube-rule py-8">
             <p className="text-sm text-cube-muted">No solves in this selection. Change your filters or record a solve.</p>
-            <Link className="ui-button mt-3" to="/timer">Open Timer</Link>
+            <Link className="ui-button mt-3" to="/timer" onClick={() => update(current => ({ ...current, timer: selectPuzzle(current.timer, puzzle) }))}>Open Timer</Link>
           </div>
         ) : <>
           <MetricStrip label="Personal records in selection" metrics={[

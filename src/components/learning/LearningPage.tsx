@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { defaultPuzzle, isPuzzleId } from '../../data/puzzles'
+import ReferenceSelectors from '../algorithms/ReferenceSelectors'
 import { algorithms } from '../../data/algorithms'
 import { learningStates } from '../../data/workspace'
 import { useWorkspace } from '../../data/workspaceContext'
@@ -10,9 +12,18 @@ import AlgorithmTrainer from './AlgorithmTrainer'
 import LearningStatus from './LearningStatus'
 import { caseCategories, learningLabels } from './learningOptions'
 
+const PuzzleReference = lazy(() => import('../algorithms/PuzzleReference'))
+
 const categories = ['Cross', ...caseCategories] as const
 
 export default function LearningPage() {
+  const [params] = useSearchParams()
+  const requested = params.get('puzzle')
+  const puzzle = isPuzzleId(requested) ? requested : defaultPuzzle
+  return puzzle === '333' ? <CfopLearning /> : <PuzzleReference puzzle={puzzle} learning />
+}
+
+function CfopLearning() {
   const { workspace: { learning } } = useWorkspace()
   const [params, setParams] = useSearchParams()
   const [selection, setSelection] = useState<string[]>([])
@@ -31,6 +42,7 @@ export default function LearningPage() {
     <div className="workspace-page">
       <header className="workspace-header">
         <h1 className="workspace-title">Learning</h1>
+        <ReferenceSelectors puzzle="333" method="cfop" onPuzzle={value => setParams(trainer ? { puzzle: value, view: 'trainer' } : { puzzle: value }, { replace: true })} onMethod={() => {}} />
         <nav aria-label="Learning views" className="flex gap-2">
           <Link aria-current={!trainer ? 'page' : undefined} className={`ui-button ${!trainer ? 'ui-primary' : ''}`}
             to={category === 'Cross' ? '/learning' : `/learning?category=${category}`}>Learn</Link>

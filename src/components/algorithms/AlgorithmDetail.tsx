@@ -2,10 +2,10 @@ import { Check, Copy, ExternalLink, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AlgorithmVisualization from './AlgorithmVisualization'
-import type { AlgorithmCase } from '../../types/algorithm'
+import type { ReferenceCase } from '../../types/algorithm'
 
 type AlgorithmDetailProps = {
-  algorithm: AlgorithmCase
+  algorithm: ReferenceCase
   onClose: () => void
 }
 
@@ -102,7 +102,7 @@ function AlgorithmDetail({ algorithm, onClose }: AlgorithmDetailProps) {
           <span className="text-xs text-cube-muted">
             {algorithm.verificationStatus === 'source-verified' ? 'Listed by the reference source' : 'Unverified algorithm'}
           </span>
-          <Link to={`/learning?view=trainer&case=${encodeURIComponent(algorithm.id)}`} className="ui-button text-xs">Practice This Case</Link>
+          <Link to={`/learning?view=trainer&case=${encodeURIComponent(algorithm.id)}${'puzzle' in algorithm ? `&puzzle=${algorithm.puzzle}&method=${algorithm.method}` : ''}`} className="ui-button text-xs">Practice This Case</Link>
           <a href={algorithm.sourceUrl} target="_blank" rel="noreferrer" className="ui-button text-xs hover:bg-cube-hover">
             Source reference
             <ExternalLink size={14} aria-hidden="true" />

@@ -1,3 +1,5 @@
+import { defaultPuzzle, puzzles, type PuzzleId } from '../../data/puzzles'
+
 export type Penalty = 'ok' | '+2' | 'dnf'
 
 export type Solve = {
@@ -11,11 +13,13 @@ export type Solve = {
 export type Session = {
   id: number
   name: string
+  puzzle: PuzzleId
   solves: Solve[]
 }
 
 export type TimerData = {
   activeId: number
+  lastSessionByPuzzle: Partial<Record<PuzzleId, number>>
   sessions: Session[]
 }
 
@@ -60,12 +64,13 @@ export function readTimerData(storage: Pick<Storage, 'getItem'>): TimerData {
           return []
         }
         seen.add(session.id)
-        return [{ id: session.id, name: session.name, solves: readSolves(session.solves) }]
+        return [{ id: session.id, name: session.name, puzzle: defaultPuzzle, solves: readSolves(session.solves) }]
       })
 
       if (sessions.length) {
         const active = 'activeId' in saved && sessions.find(session => session.id === saved.activeId)
-        return { sessions, activeId: (active || sessions[0]).id }
+        const activeId = (active || sessions[0]).id
+        return { sessions, activeId, lastSessionByPuzzle: { [defaultPuzzle]: activeId } }
       }
     }
   } catch {
@@ -78,7 +83,30 @@ export function readTimerData(storage: Pick<Storage, 'getItem'>): TimerData {
   } catch {
     // Start with an empty practice session when storage is inaccessible.
   }
-  return { activeId: 1, sessions: [{ id: 1, name: '3×3 Practice', solves }] }
+  return { activeId: 1, lastSessionByPuzzle: { [defaultPuzzle]: 1 }, sessions: [{ id: 1, puzzle: defaultPuzzle, name: '3×3 Practice', solves }] }
+}
+
+export function selectSession(timer: TimerData, session: Session): TimerData {
+  return { ...timer, activeId: session.id, lastSessionByPuzzle: { ...timer.lastSessionByPuzzle, [session.puzzle]: session.id } }
+}
+
+export function selectPuzzle(timer: TimerData, puzzle: PuzzleId): TimerData {
+  const saved = timer.lastSessionByPuzzle[puzzle]
+  const session = timer.sessions.find(item => item.puzzle === puzzle && item.id === saved)
+    ?? timer.sessions.find(item => item.puzzle === puzzle)
+  if (session) return selectSession(timer, session)
+
+  const created = { id: nextSessionId(timer.sessions), name: `${puzzles[puzzle].name} Practice`, puzzle, solves: [] }
+  return selectSession({ ...timer, sessions: [...timer.sessions, created] }, created)
+}
+
+export function nextSessionId(sessions: Session[]) {
+  const used = new Set(sessions.map(({ id }) => id))
+  const largest = sessions.reduce((max, { id }) => Math.max(max, id), 0)
+  if (largest < Number.MAX_SAFE_INTEGER) return largest + 1
+  let id = 1
+  while (used.has(id)) id += 1
+  return id
 }
 
 export function solveTime(solve: Solve) {

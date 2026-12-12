@@ -34,6 +34,8 @@
   color: var(--color-cube-ink);
   font: 500 1rem / 1.75 var(--font-data);
   word-spacing: 0.16em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .solve-preview-tray {
@@ -168,6 +170,8 @@
   grid-row: 2;
   color: var(--color-cube-muted);
   font: 400 0.8125rem / 1.6 var(--font-data);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .solve-ledger-actions {

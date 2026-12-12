@@ -2,10 +2,12 @@ import { Play, RotateCw, Square, Trash2 } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { inspectionDnfLimit, inspectionLimit, inspectionPenalty } from './inspection'
 import SessionControls from './SessionControls'
+import PuzzleSelect from '../layout/PuzzleSelect'
+import { puzzles, type PuzzleId } from '../../data/puzzles'
 import ScramblePreview from './ScramblePreview'
 import { useScramble } from './useScramble'
 import { useSpaceTimer } from './useSpaceTimer'
-import { holdOptions, nextSessionId } from '../../data/workspace'
+import { holdOptions } from '../../data/workspace'
 import { useWorkspace } from '../../data/workspaceContext'
 import {
   averageOf,
@@ -13,6 +15,9 @@ import {
   summarizeSolves,
   formatTime,
   solveTime,
+  nextSessionId,
+  selectPuzzle,
+  selectSession,
   type Penalty,
   type TimerData,
 } from './solveSessions'
@@ -26,12 +31,15 @@ const timerColors = {
 
 function SolveTimer() {
   const { workspace: { timer: data, settings }, update } = useWorkspace()
-  const [selectedSession, setSelectedSession] = useState(settings.defaultSession ?? data.activeId)
+  const active = data.sessions.find(({ id }) => id === data.activeId) ?? data.sessions[0]
+  const [selectedSession, setSelectedSession] = useState(() =>
+    data.sessions.find(item => item.id === settings.defaultSession && item.puzzle === active.puzzle)?.id ?? active.id)
+  const session = data.sessions.find(({ id }) => id === selectedSession) ?? active
+  const puzzle = puzzles[session.puzzle]
+  const puzzleSessions = data.sessions.filter(item => item.puzzle === session.puzzle)
   const { holdMs, precision } = settings
-  const { scramble, loading, requestScramble } = useScramble()
+  const { scramble, loading, requestScramble } = useScramble(puzzle.event)
   const [startedAt, setStartedAt] = useState<number | null>(null)
-
-  const session = data.sessions.find(({ id }) => id === selectedSession) ?? data.sessions[0]
   const history = session.solves
   const running = startedAt !== null
   const [inspectionAt, setInspectionAt] = useState<number | null>(null)
@@ -78,8 +86,7 @@ function SolveTimer() {
 
   function updateSolves(solves: typeof history) {
     save({
-      ...data,
-      activeId: session.id,
+      ...selectSession(data, session),
       sessions: data.sessions.map((item) =>
         item.id === session.id ? { ...item, solves } : item,
       ),
@@ -88,8 +95,9 @@ function SolveTimer() {
 
   function createSession(name: string) {
     const id = nextSessionId(data.sessions)
+    const created = { id, name, puzzle: session.puzzle, solves: [] }
     setSelectedSession(id)
-    save({ activeId: id, sessions: [...data.sessions, { id, name, solves: [] }] })
+    save(selectSession({ ...data, sessions: [...data.sessions, created] }, created))
     requestScramble()
   }
 
@@ -98,13 +106,13 @@ function SolveTimer() {
   }
 
   function deleteSession() {
+    const next = puzzleSessions.find(item => item.id !== session.id)
+    if (!next || busy) return
     const sessions = data.sessions.filter(item => item.id !== session.id)
-    if (!sessions.length) return
-    const activeId = sessions[0].id
-    setSelectedSession(activeId)
+    setSelectedSession(next.id)
     update(current => ({
       ...current,
-      timer: { sessions, activeId },
+      timer: selectSession({ ...current.timer, sessions }, next),
       settings: current.settings.defaultSession === session.id
         ? { ...current.settings, defaultSession: null }
         : current.settings,
@@ -113,8 +121,20 @@ function SolveTimer() {
   }
 
   function switchSession(id: number) {
+    const next = puzzleSessions.find(item => item.id === id)
+    if (busy || !next) return
+    cancelHold()
     setSelectedSession(id)
-    save({ ...data, activeId: id })
+    save(selectSession(data, next))
+    requestScramble()
+  }
+
+  function switchPuzzle(id: PuzzleId) {
+    if (busy || id === session.puzzle) return
+    const timer = selectPuzzle(data, id)
+    cancelHold()
+    setSelectedSession(timer.activeId)
+    save(timer)
     requestScramble()
   }
 
@@ -174,11 +194,16 @@ function SolveTimer() {
     <div className="solve-timer workspace-page">
       <header className="workspace-header">
         <h1 className="workspace-title">
-          3×3 timer
+          {puzzle.name} timer
         </h1>
-        <SessionControls sessions={data.sessions} session={session} disabled={busy}
-          onSwitch={switchSession} onCreate={createSession} onRename={renameSession}
-          onReset={() => updateSolves([])} onDelete={deleteSession} />
+        <div className="flex min-w-0 flex-wrap items-start gap-2">
+          <div className="flex min-h-9 items-center">
+            <PuzzleSelect value={session.puzzle} onChange={switchPuzzle} disabled={busy} />
+          </div>
+          <SessionControls key={session.puzzle} sessions={puzzleSessions} session={session} disabled={busy}
+            onSwitch={switchSession} onCreate={createSession} onRename={renameSession}
+            onReset={() => updateSolves([])} onDelete={deleteSession} />
+        </div>
       </header>
 
       <div className="solve-console">
@@ -202,7 +227,7 @@ function SolveTimer() {
             {scramble ?? (loading ? 'Generating scramble…' : 'Scramble generation failed. Try again.')}
           </p>
           <div className="solve-preview-tray">
-            {scramble && <ScramblePreview scramble={scramble} />}
+            {scramble && <ScramblePreview key={`${session.puzzle}:${scramble}`} scramble={scramble} puzzle={session.puzzle} />}
           </div>
         </section>
 

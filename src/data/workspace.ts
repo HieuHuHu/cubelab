@@ -1,7 +1,10 @@
+import { additionalCaseIds, isMethodProgressId } from './algorithms/caseIds'
 import { algorithms } from './algorithms'
-import { readTimerData, solveTime, type Solve, type TimerData } from '../components/timer/solveSessions'
+import { defaultPuzzle, isPuzzleId, puzzles, type PuzzleId } from './puzzles'
+import { nextSessionId, readTimerData, solveTime, type Session, type Solve, type TimerData } from '../components/timer/solveSessions'
 
-export const workspaceKey = 'cubelab:workspace-v1'
+export const workspaceKey = 'cubelab:workspace-v2'
+const legacyWorkspaceKey = 'cubelab:workspace-v1'
 export const holdOptions = [100, 200, 300, 500, 750, 1000]
 export const learningStates = ['not-learned', 'learning', 'mastered'] as const
 export type LearningState = (typeof learningStates)[number]
@@ -19,14 +22,14 @@ export const defaultSettings: Settings = {
 }
 
 export type Workspace = {
-  version: 1
+  version: 2
   timer: TimerData
   favorites: string[]
   learning: Record<string, LearningState>
   settings: Settings
 }
 
-const caseIds = new Set(algorithms.map(({ id }) => id))
+const caseIds = new Set([...algorithms.map(({ id }) => id), ...additionalCaseIds])
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -41,19 +44,29 @@ function validSolve(value: unknown): value is Solve {
     (value.inspectionExpired === undefined || (value.inspectionExpired === true && value.penalty === 'dnf' && value.durationMs === 0))
 }
 
-function validTimer(value: unknown): value is TimerData {
+type BackupTimer = { activeId: number; sessions: (Omit<Session, 'puzzle'> & { puzzle?: PuzzleId })[]; lastSessionByPuzzle?: TimerData['lastSessionByPuzzle'] }
+
+function validTimer(value: unknown, version: 1 | 2): value is BackupTimer {
   if (!isRecord(value) || !Array.isArray(value.sessions) || !value.sessions.length) return false
   const ids = new Set<number>()
   for (const session of value.sessions as unknown[]) {
     if (!isRecord(session) || typeof session.id !== 'number' || !Number.isSafeInteger(session.id) ||
       ids.has(session.id) || typeof session.name !== 'string' ||
+      (version === 2 && !isPuzzleId(session.puzzle)) ||
       !Array.isArray(session.solves) || !session.solves.every(validSolve)) return false
     ids.add(session.id)
   }
-  return typeof value.activeId === 'number' && ids.has(value.activeId)
+  if (typeof value.activeId !== 'number' || !ids.has(value.activeId)) return false
+  if (version === 1) return true
+  if (!isRecord(value.lastSessionByPuzzle)) return false
+  const sessions = value.sessions as Session[]
+  const active = sessions.find(session => session.id === value.activeId)
+  return !!active && value.lastSessionByPuzzle[active.puzzle] === active.id &&
+    Object.entries(value.lastSessionByPuzzle).every(([puzzle, id]) =>
+      isPuzzleId(puzzle) && sessions.some(session => session.puzzle === puzzle && session.id === id))
 }
 
-function validSettings(value: unknown, timer: TimerData): value is Settings {
+function validSettings(value: unknown, timer: BackupTimer): value is Settings {
   return isRecord(value) &&
     typeof value.holdMs === 'number' && holdOptions.includes(value.holdMs) &&
     typeof value.inspection === 'boolean' &&
@@ -69,12 +82,12 @@ export function parseBackup(contents: string): Workspace {
   } catch {
     throw new Error('This file is not valid JSON. Select a CubeLab JSON backup.')
   }
-  if (!isRecord(value) || value.version !== 1) throw new Error('Select a CubeLab version 1 backup.')
-  if (!validTimer(value.timer)) throw new Error('The backup has invalid sessions or solves.')
+  if (!isRecord(value) || (value.version !== 1 && value.version !== 2)) throw new Error('Select a CubeLab version 1 or 2 backup.')
+  if (!validTimer(value.timer, value.version)) throw new Error('The backup has invalid sessions or solves.')
   if (!Array.isArray(value.favorites) || !value.favorites.every((id: unknown) =>
     typeof id === 'string' && caseIds.has(id))) throw new Error('The backup has invalid favorites.')
   if (!isRecord(value.learning) || !Object.entries(value.learning).every(([id, state]) =>
-    (id === 'cross' || caseIds.has(id)) && learningStates.some((valid) => valid === state))) {
+    (id === 'cross' || caseIds.has(id) || isMethodProgressId(id)) && learningStates.some((valid) => valid === state))) {
     throw new Error('The backup has invalid learning progress.')
   }
   if (!validSettings(value.settings, value.timer)) throw new Error('The backup has invalid settings.')
@@ -82,11 +95,12 @@ export function parseBackup(contents: string): Workspace {
   const { activeId, sessions } = value.timer
   const { holdMs, inspection, precision, defaultSession, theme } = value.settings
   return {
-    version: 1,
+    version: 2,
     timer: {
       activeId,
-      sessions: sessions.map(({ id, name, solves }) => ({
-        id, name, solves: solves.map(({ durationMs, scramble, recordedAt, penalty, inspectionExpired }) => ({
+      lastSessionByPuzzle: value.version === 2 ? { ...value.timer.lastSessionByPuzzle } : { [defaultPuzzle]: activeId },
+      sessions: sessions.map(({ id, name, puzzle, solves }) => ({
+        id, name, puzzle: value.version === 2 ? (puzzle ?? defaultPuzzle) : defaultPuzzle, solves: solves.map(({ durationMs, scramble, recordedAt, penalty, inspectionExpired }) => ({
           durationMs, scramble, recordedAt, penalty, ...(inspectionExpired && { inspectionExpired }),
         })),
       })),
@@ -98,11 +112,13 @@ export function parseBackup(contents: string): Workspace {
 }
 
 export function readWorkspace(storage: Pick<Storage, 'getItem'>): Workspace {
-  try {
-    const saved = storage.getItem(workspaceKey)
-    if (saved) return parseBackup(saved)
-  } catch {
-    // Fall back to pre-workspace storage.
+  for (const key of [workspaceKey, legacyWorkspaceKey]) {
+    try {
+      const saved = storage.getItem(key)
+      if (saved) return parseBackup(saved)
+    } catch {
+      // Try the preceding storage format.
+    }
   }
 
   let favorites: string[] = []
@@ -117,21 +133,12 @@ export function readWorkspace(storage: Pick<Storage, 'getItem'>): Workspace {
     if (holdOptions.includes(saved)) holdMs = saved
   } catch { /* keep the defaults */ }
   return {
-    version: 1,
+    version: 2,
     timer: readTimerData(storage),
     favorites,
     learning: {},
     settings: { ...defaultSettings, holdMs },
   }
-}
-
-export function nextSessionId(sessions: TimerData['sessions']) {
-  const used = new Set(sessions.map(({ id }) => id))
-  const largest = sessions.reduce((max, { id }) => Math.max(max, id), 0)
-  if (largest < Number.MAX_SAFE_INTEGER) return largest + 1
-  let id = 1
-  while (used.has(id)) id += 1
-  return id
 }
 
 function mergeSolves(local: Solve[], incoming: Solve[]) {
@@ -149,18 +156,19 @@ function mergeSolves(local: Solve[], incoming: Solve[]) {
     counts.set(id, count - 1)
     return false
   })
+  if (!extra.length) return local
   return [...local, ...extra].sort((a, b) => b.recordedAt - a.recordedAt)
 }
 
 export function mergeBackup(local: Workspace, incoming: Workspace): Workspace {
   const sessions = [...local.timer.sessions]
   const matches = incoming.timer.sessions.map(incomingSession =>
-    sessions.findIndex(({ id, name }) => id === incomingSession.id && name === incomingSession.name))
+    sessions.findIndex(({ id, name, puzzle }) => puzzle === incomingSession.puzzle && id === incomingSession.id && name === incomingSession.name))
   const available = new Set(sessions.map((_, index) => index))
   for (const match of matches) available.delete(match)
   incoming.timer.sessions.forEach((session, index) => {
     const match = matches[index] >= 0 ? matches[index]
-      : sessions.findIndex(({ name }, position) => available.has(position) && name === session.name)
+      : sessions.findIndex(({ name, puzzle }, position) => available.has(position) && puzzle === session.puzzle && name === session.name)
     if (match >= 0) {
       available.delete(match)
       sessions[match] = { ...sessions[match], solves: mergeSolves(sessions[match].solves, session.solves) }
@@ -184,9 +192,9 @@ export function solveCsv({ sessions }: TimerData) {
     return '"' + text.replaceAll('"', '""') + '"'
   }
   return [
-    'Session,Recorded at,Raw milliseconds,Penalty,Adjusted milliseconds,Scramble',
-    ...sessions.flatMap(({ name, solves }) => solves.map(solve =>
-      [cell(name), new Date(solve.recordedAt).toISOString(), solve.inspectionExpired ? '' : solve.durationMs,
+    'Puzzle,Session,Recorded at,Raw milliseconds,Penalty,Adjusted milliseconds,Scramble',
+    ...sessions.flatMap(({ name, puzzle, solves }) => solves.map(solve =>
+      [cell(puzzles[puzzle].name), cell(name), new Date(solve.recordedAt).toISOString(), solve.inspectionExpired ? '' : solve.durationMs,
         solve.penalty === 'dnf' ? 'DNF' : solve.penalty === '+2' ? cell('+2') : 'OK',
         solve.penalty === 'dnf' ? '' : solveTime(solve), cell(solve.scramble)].join(','))),
   ].join('\r\n')

@@ -1,9 +1,10 @@
+import type { PuzzleId } from '../../data/puzzles'
 import { averageOf, solveTime, summarizeSolves, type Session } from '../timer/solveSessions'
 
-export function practiceStats(sessions: Session[]) {
+export function practiceStats(sessions: Session[], puzzle: PuzzleId) {
   let ao5: number | null = null
   let ao12: number | null = null
-  const points = sessions.flatMap(session => {
+  const points = sessions.filter(session => session.puzzle === puzzle).flatMap(session => {
     const ordered = [...session.solves].sort((a, b) => b.recordedAt - a.recordedAt)
     return ordered.map((solve, index) => {
       const five = averageOf(ordered.slice(index, index + 5), 5)

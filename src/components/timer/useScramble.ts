@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
-type ScrambleResult = { request: number; notation: string | null }
+type ScrambleResult = { request: number; scrambleEvent: string; notation: string | null }
 
-export function useScramble() {
+export function useScramble(scrambleEvent: string) {
   const workerRef = useRef<Worker | null>(null)
   const [request, setRequest] = useState(0)
   const [result, setResult] = useState<ScrambleResult | null>(null)
@@ -19,11 +19,11 @@ export function useScramble() {
       window.clearTimeout(timeout)
       workerRef.current?.terminate()
       workerRef.current = null
-      setResult({ request, notation: null })
+      setResult({ request, scrambleEvent, notation: null })
     }
     const timeout = window.setTimeout(fail, 15000)
     const receive = (event: MessageEvent<ScrambleResult>) => {
-      if (event.data.request !== request) return
+      if (event.data.request !== request || event.data.scrambleEvent !== scrambleEvent) return
       window.clearTimeout(timeout)
       if (event.data.notation === null) fail()
       else setResult(event.data)
@@ -33,7 +33,7 @@ export function useScramble() {
       workerRef.current ??= new Worker(new URL('./scramble.worker.ts', import.meta.url), { type: 'module' })
       workerRef.current.addEventListener('message', receive)
       workerRef.current.addEventListener('error', fail)
-      workerRef.current.postMessage(request)
+      workerRef.current.postMessage({ request, scrambleEvent })
     } catch {
       queueMicrotask(fail)
     }
@@ -45,9 +45,9 @@ export function useScramble() {
       worker?.removeEventListener('message', receive)
       worker?.removeEventListener('error', fail)
     }
-  }, [request])
+  }, [request, scrambleEvent])
 
-  const current = result?.request === request ? result : null
+  const current = result?.request === request && result.scrambleEvent === scrambleEvent ? result : null
   return {
     scramble: current?.notation ?? null,
     loading: current === null,

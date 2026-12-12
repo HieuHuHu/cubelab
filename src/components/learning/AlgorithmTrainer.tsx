@@ -2,19 +2,22 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { algorithms } from '../../data/algorithms'
 import { useWorkspace } from '../../data/workspaceContext'
-import type { AlgorithmCase, AlgorithmCategory } from '../../types/algorithm'
+import type { ReferenceCase } from '../../types/algorithm'
 import AlgorithmVisualization from '../algorithms/AlgorithmVisualization'
 import LearningStatus from './LearningStatus'
 
 import { caseCategories } from './learningOptions'
 
-export default function AlgorithmTrainer({ selected, initial }: { selected: string[]; initial: AlgorithmCase | undefined }) {
+export default function AlgorithmTrainer({
+  selected, initial, collection = algorithms, learnUrl = '/learning',
+}: { selected: string[]; initial: ReferenceCase | undefined; collection?: ReferenceCase[]; learnUrl?: string }) {
   const { workspace: { favorites } } = useWorkspace()
-  const [categories, setCategories] = useState<AlgorithmCategory[]>(caseCategories)
+  const availableCategories = collection === algorithms ? caseCategories : [...new Set(collection.map(item => item.category))]
+  const [categories, setCategories] = useState<string[]>(availableCategories)
   const [source, setSource] = useState<'all' | 'selected' | 'favorites'>(initial || selected.length ? 'selected' : 'all')
-  const [current, setCurrent] = useState<AlgorithmCase | null>(initial ?? null)
+  const [current, setCurrent] = useState<ReferenceCase | null>(initial ?? null)
   const [revealed, setRevealed] = useState(false)
-  const pool = algorithms.filter(algorithm => categories.includes(algorithm.category) &&
+  const pool = collection.filter(algorithm => algorithm.verificationStatus === 'source-verified' && categories.includes(algorithm.category) &&
     (source === 'all' || (source === 'favorites' ? favorites : selected).includes(algorithm.id)))
   const shown = pool.some(({ id }) => id === current?.id) ? current : null
 
@@ -30,7 +33,7 @@ export default function AlgorithmTrainer({ selected, initial }: { selected: stri
         <fieldset className="border-t border-cube-rule pt-2">
           <legend className="pr-2 text-sm font-medium">Categories</legend>
           <div className="grid gap-1">
-            {caseCategories.map(category => <label key={category} className="flex min-h-8 items-center gap-2 px-1 text-sm">
+            {availableCategories.map(category => <label key={category} className="flex min-h-8 items-center gap-2 px-1 text-sm">
               <input type="checkbox" name="category" value={category} className="size-4 accent-cube-accent"
                 checked={categories.includes(category)} onChange={event => {
                   const enabled = event.target.checked
@@ -54,7 +57,7 @@ export default function AlgorithmTrainer({ selected, initial }: { selected: stri
           </select>
         </label>
         <p className="text-sm text-cube-muted tabular-nums" role="status">{pool.length} eligible {pool.length === 1 ? 'case' : 'cases'}</p>
-        <Link to="/learning" className="text-sm text-cube-accent hover:underline">Choose Cases in Learn</Link>
+        <Link to={learnUrl} className="text-sm text-cube-accent hover:underline">Choose Cases in Learn</Link>
       </div>
       <section aria-labelledby="practice-case-heading" className="min-w-0 rounded-control border border-cube-rule bg-cube-recess">
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-cube-rule px-4 py-2">

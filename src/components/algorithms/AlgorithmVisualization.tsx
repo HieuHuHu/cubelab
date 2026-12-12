@@ -1,10 +1,12 @@
 import { Box, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import type { AlgorithmCase } from '../../types/algorithm'
+import type { ReferenceCase } from '../../types/algorithm'
+import { puzzles } from '../../data/puzzles'
+import ScramblePreview from '../timer/ScramblePreview'
 import { caseOrientation, caseThumbnail } from './caseThumbnail'
 
 type AlgorithmVisualizationProps = {
-  algorithm: AlgorithmCase
+  algorithm: ReferenceCase
   size?: 'card' | 'detail' | 'trainer'
 }
 
@@ -22,6 +24,7 @@ function AlgorithmVisualization({
   const [failed, setFailed] = useState(false)
   const [thumbnail, setThumbnail] = useState<string | null>(null)
   const isDetail = size === 'detail'
+  const puzzle = 'puzzle' in algorithm ? algorithm.puzzle : null
 
   useEffect(() => {
     const container = containerRef.current
@@ -62,7 +65,7 @@ function AlgorithmVisualization({
 
   useEffect(() => {
     const setup = algorithm.visualizationSetup
-    if (isDetail || !visible || !setup || thumbnail) return
+    if ('puzzle' in algorithm || isDetail || !visible || !setup || thumbnail) return
 
     let active = true
     void caseThumbnail(setup, algorithm.category).then((image) => {
@@ -74,7 +77,7 @@ function AlgorithmVisualization({
       if (active) setFailed(true)
     })
     return () => { active = false }
-  }, [algorithm.category, algorithm.visualizationSetup, isDetail, thumbnail, visible])
+  }, [algorithm, isDetail, thumbnail, visible])
 
   useEffect(() => {
     const playerMount = playerMountRef.current
@@ -96,11 +99,11 @@ function AlgorithmVisualization({
         }
 
         player = new TwistyPlayer({
-          puzzle: '3x3x3',
+          puzzle: puzzle ? puzzles[puzzle].visualization.puzzle : '3x3x3',
           alg: algorithm.notation,
           experimentalSetupAnchor: 'start',
-          visualization: '3D',
-          experimentalSetupAlg: `${caseOrientation} ${setup}`,
+          visualization: puzzle ? puzzles[puzzle].visualization.format : '3D',
+          experimentalSetupAlg: puzzle ? setup : `${caseOrientation} ${setup}`,
           experimentalDragInput: 'auto',
           background: 'none',
           colorScheme: 'dark',
@@ -114,6 +117,15 @@ function AlgorithmVisualization({
         player.style.height = '100%'
         player.setAttribute('aria-label', `${algorithm.name} case cube state`)
         playerMount.appendChild(player)
+
+        if (puzzle) {
+          await player.experimentalModel.currentPattern.get()
+          if (!cancelled) {
+            playerRef.current = player
+            setReady(true)
+          }
+          return
+        }
 
         let canvas: HTMLCanvasElement | undefined
         for (let attempt = 0; attempt < 50 && !cancelled; attempt += 1) {
@@ -154,7 +166,7 @@ function AlgorithmVisualization({
       player?.pause()
       player?.remove()
     }
-  }, [algorithm.name, algorithm.notation, algorithm.visualizationSetup, isDetail, visible])
+  }, [algorithm.name, algorithm.notation, algorithm.visualizationSetup, isDetail, visible, puzzle])
 
   const dimensions = isDetail
     ? 'h-64 w-full'
@@ -178,8 +190,9 @@ function AlgorithmVisualization({
           className="absolute inset-0 overflow-hidden"
         />
       )}
+      {puzzle && !isDetail && visible && algorithm.visualizationSetup && <ScramblePreview scramble={algorithm.visualizationSetup} puzzle={puzzle} />}
       {thumbnail && <img src={thumbnail} alt="" width={104} height={104} className="size-full object-contain p-1.5" />}
-      {(!algorithm.visualizationSetup || failed || !(isDetail ? ready : thumbnail)) && (
+      {(!algorithm.visualizationSetup || failed || !(isDetail ? ready : puzzle ? visible : thumbnail)) && (
         <div className="pointer-events-none flex h-full flex-col items-center justify-center gap-1 text-cube-muted">
           <Box size={isDetail ? 24 : 18} strokeWidth={1.5} aria-hidden="true" />
           <span className="px-1 text-center text-[10px] leading-3">
@@ -191,7 +204,7 @@ function AlgorithmVisualization({
       )}
       {isDetail && !failed && ready && (
         <>
-          <p className="pointer-events-none absolute top-3 left-2 text-xs text-cube-muted">Drag to rotate</p>
+          {!puzzle && <p className="pointer-events-none absolute top-3 left-2 text-xs text-cube-muted">Drag to rotate</p>}
           <button
             type="button"
             className="ui-button absolute top-2 right-2 text-xs"

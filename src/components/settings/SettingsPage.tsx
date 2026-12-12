@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from 'react'
 import { defaultSettings, holdOptions, mergeBackup, parseBackup, solveCsv, type Settings, type Workspace } from '../../data/workspace'
+import { puzzles } from '../../data/puzzles'
 import { useWorkspace } from '../../data/workspaceContext'
 
 function download(name: string, content: string, type: string) {
@@ -77,7 +78,7 @@ export default function SettingsPage() {
           <label className="settings-row">Default session
             <select className="ui-field min-w-0 max-w-52" name="defaultSession" value={settings.defaultSession ?? ''} onChange={event => changeSettings({ defaultSession: event.target.value === '' ? null : Number(event.target.value) })}>
               <option value="">Last used session</option>
-              {timer.sessions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              {timer.sessions.map(({ id, name, puzzle }) => <option key={id} value={id}>{puzzles[puzzle].name} / {name}</option>)}
             </select>
           </label>
           <label className="settings-row">Theme

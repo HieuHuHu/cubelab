@@ -1,21 +1,21 @@
 import { Check, Copy, Heart } from 'lucide-react'
 import { useState } from 'react'
 import AlgorithmVisualization from './AlgorithmVisualization'
-import type { AlgorithmCase } from '../../types/algorithm'
+import type { ReferenceCase } from '../../types/algorithm'
 
-type AlgorithmCardProps = {
-  algorithm: AlgorithmCase
+type AlgorithmCardProps<T extends ReferenceCase> = {
+  algorithm: T
   favorite: boolean
   onToggleFavorite: (id: string) => void
-  onSelect: (algorithm: AlgorithmCase) => void
+  onSelect: (algorithm: T) => void
 }
 
-function AlgorithmCard({
+function AlgorithmCard<T extends ReferenceCase>({
   algorithm,
   favorite,
   onToggleFavorite,
   onSelect,
-}: AlgorithmCardProps) {
+}: AlgorithmCardProps<T>) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
 
   async function copyNotation() {
@@ -40,7 +40,7 @@ function AlgorithmCard({
       <AlgorithmVisualization algorithm={algorithm} />
       <div className="min-w-0">
         <div className="flex items-baseline gap-2.5">
-          <h3 className="shrink-0 text-sm font-semibold">
+          <h3 className="min-w-0 text-sm font-semibold wrap-anywhere">
             <button
               type="button"
               onClick={() => onSelect(algorithm)}
