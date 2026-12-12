@@ -6,7 +6,8 @@ import AlgorithmFilters, {
   type AlgorithmCategoryFilter,
 } from './components/algorithms/AlgorithmFilters'
 import AlgorithmSearch from './components/algorithms/AlgorithmSearch'
-import { defaultPuzzle, isPuzzleId } from './data/puzzles'
+import CasePages from './components/algorithms/CasePages'
+import { defaultPuzzle, isPuzzleAvailable, puzzles } from './data/puzzles'
 import ReferenceSelectors from './components/algorithms/ReferenceSelectors'
 import CrossLearningGuide from './components/algorithms/CrossLearningGuide'
 import { useWorkspace } from './data/workspaceContext'
@@ -55,14 +56,17 @@ function WorkspaceLayout() {
 }
 
 function AlgorithmLibrary() {
+  const { workspace: { settings: { showLegacyPuzzles } } } = useWorkspace()
   const [params, setParams] = useSearchParams()
   const requested = params.get('puzzle')
-  const puzzle = isPuzzleId(requested) ? requested : defaultPuzzle
-  if (puzzle !== '333') return <PuzzleReference puzzle={puzzle} />
+  const puzzle = isPuzzleAvailable(requested, showLegacyPuzzles) ? requested : defaultPuzzle
+  const guide = puzzles['333'].methods.some(({ id }) => id !== 'cfop' && id === params.get('method'))
+  if (puzzle !== '333' || guide) return <PuzzleReference puzzle={puzzle} />
   return <CfopLibrary onPuzzle={value => setParams({ puzzle: value }, { replace: true })} />
 }
 
 function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles').PuzzleId) => void }) {
+  const [, setParams] = useSearchParams()
   const [activeCategory, setActiveCategory] =
     useState<AlgorithmCategoryFilter>('All')
   const [searchQuery, setSearchQuery] = useState('')
@@ -124,7 +128,7 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
             <h1 className="workspace-title">Algorithms</h1>
             <p className="mt-1 text-sm text-cube-muted">3×3 CFOP reference</p>
           </div>
-          <ReferenceSelectors puzzle="333" method="cfop" onPuzzle={onPuzzle} onMethod={() => {}} />
+          <ReferenceSelectors puzzle="333" method="cfop" onPuzzle={onPuzzle} onMethod={method => setParams({ method }, { replace: true })} />
           <div role="search" className="w-full sm:max-w-xs">
             <AlgorithmSearch value={searchQuery} onChange={setSearchQuery} />
           </div>
@@ -160,8 +164,9 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
             </div>
 
             {filteredAlgorithms.length > 0 ? (
-              <div className="grid gap-px border-y border-cube-rule bg-cube-rule md:grid-cols-2">
-                {filteredAlgorithms.map((algorithm) => (
+              <CasePages key={[activeCategory, searchQuery, favoriteOnly].join(':')} cases={filteredAlgorithms}>{items => (
+                <div className="grid gap-px border-y border-cube-rule bg-cube-rule md:grid-cols-2">
+                {items.map((algorithm) => (
                   <AlgorithmCard<AlgorithmCase>
                     key={algorithm.id}
                     algorithm={algorithm}
@@ -170,7 +175,8 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
                     onSelect={setSelectedAlgorithm}
                   />
                 ))}
-              </div>
+                </div>
+              )}</CasePages>
             ) : (
               <div className="border-y border-cube-rule py-8">
                 <h3 className="text-sm font-semibold">

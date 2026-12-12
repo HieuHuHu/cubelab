@@ -11,13 +11,17 @@ CubeLab has shipped its first desktop MVP. Prioritize complete daily-practice wo
 | Everyday timing | Optional inspection, confirmed session management, and session metrics through ao100. |
 | Practice review | Dashboard, trends, filtered Statistics, personal records, and session summaries. |
 | CFOP learning | Cross guide, individual case mastery, and a trainer for random, selected, and favorite cases. |
-| Multi-puzzle workspace | Eleven puzzle timers with matching previews and isolated sessions, per-puzzle records, 24 sourced starter cases, method guides, and version 2 backups. |
+| Multi-puzzle workspace | Puzzle timers with matching previews and isolated sessions, per-puzzle records, sourced starter cases, method guides, and version 2 backups. |
+| FTO and Clock archive | FTO timer, native preview, Beginner and Bencisco learning, four sourced drills, opt-in Clock, event status, and solve CSV import. |
+| Verified reference collections | Complete Ortega OLL and PBL, 3×3 Four-Look choices, five checked reduction parity drills, and shared training progress. CLL, EG, and reduction techniques have partial coverage. |
 
 ## Next milestones
 
 | Priority | Milestone | Scope |
 | --- | --- | --- |
-| P0 | Release the multi-puzzle update | Smoke-test timing, charts, mastery, and storage on the production origin with a disposable backup fixture. |
+| P0 | Release FTO support | Smoke-test FTO timing and learning and opt-in Clock on the production origin with a disposable backup fixture. |
 | P1 | Cover practice regressions | Add repeatable checks for session operations, backup imports, timer transitions, and average boundaries. |
-| Later | Expand case coverage | Add sourced and model-verified drills where practice shows a gap. |
-| Later | Additional puzzles | Evaluate Mirror Blocks, Fisher Cube, Windmill Cube, Axis Cube, Master Pyraminx, Kilominx, FTO, and 8×8 and larger. Enable an entry only after verifying its scramble, preview, and applicable features. |
+| P1 | Complete 2×2 and expand 3×3 | Finish CLL and EG and add Roux, ZZ, and advanced last-layer collections after obtaining reusable case definitions. |
+| P1 | Expand reduction case coverage | Build on the verified wing-parity drills and the Yau/Yau5 guides with center, pairing, last-edge, and parity variants. |
+| P2 | Expand other puzzle collections | Stage Pyraminx and Skewb, then Megaminx and Square-1, then FTO. Use the [coverage report](ALGORITHM-COVERAGE.md) to track gaps and verification. |
+| Later | Additional puzzles | Evaluate Mirror Blocks, Fisher Cube, Windmill Cube, Axis Cube, Master Pyraminx, Kilominx, and 8×8 and larger. Enable an entry only after verifying its scramble, preview, and applicable features. |

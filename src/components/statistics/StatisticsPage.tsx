@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { defaultPuzzle, isPuzzleId } from '../../data/puzzles'
+import { defaultPuzzle, isPuzzleAvailable } from '../../data/puzzles'
 import PuzzleSelect from '../layout/PuzzleSelect'
 import { useWorkspace } from '../../data/workspaceContext'
 import { formatTime, selectPuzzle, summarizeSolves } from '../timer/solveSessions'
@@ -17,12 +17,12 @@ function dateStart(value: string, dayOffset = 0) {
 }
 
 export default function StatisticsPage() {
-  const { workspace: { timer }, update } = useWorkspace()
+  const { workspace: { timer, settings: { showLegacyPuzzles } }, update } = useWorkspace()
   const [params, setParams] = useSearchParams()
   const requestedPuzzle = params.get('puzzle')
-  const puzzle = isPuzzleId(requestedPuzzle) ? requestedPuzzle : defaultPuzzle
+  const puzzle = isPuzzleAvailable(requestedPuzzle, showLegacyPuzzles) ? requestedPuzzle : defaultPuzzle
   const puzzleSessions = useMemo(() => timer.sessions.filter(session => session.puzzle === puzzle), [timer.sessions, puzzle])
-  const sessionId = params.get('session') ?? ''
+  const sessionId = requestedPuzzle && !isPuzzleAvailable(requestedPuzzle, showLegacyPuzzles) ? '' : params.get('session') ?? ''
   const from = params.get('from') ?? ''
   const to = params.get('to') ?? ''
   const start = dateStart(from)

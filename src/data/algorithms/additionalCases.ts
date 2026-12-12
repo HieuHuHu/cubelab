@@ -1,8 +1,10 @@
 import { Alg } from 'cubing/alg'
 import type { PuzzleCase } from '../../types/algorithm'
+import { ortegaCases } from './ortegaCases'
 
 type Entry = Omit<PuzzleCase, 'caseNumber' | 'verificationStatus' | 'visualizationSetup'> & {
   setup?: string
+  verificationStatus?: PuzzleCase['verificationStatus']
 }
 
 const bigFour = 'https://www.cubeskills.com/uploads/pdf/tutorials/beginners-method-for-solving-the-4x4-cube.pdf'
@@ -10,19 +12,10 @@ const bigFive = 'https://cubeskills.com/uploads/pdf/tutorials/last-2-edges-algor
 const mega = 'https://www.cubeskills.com/uploads/pdf/tutorials/intermediate-megaminx-techniques.pdf'
 const sq1 = 'https://hcubist.com/learn/algorithms/square1-intermediate/'
 
+const ftoGuide = 'https://speedcubing.org/pages/how-to-solve-an-fto'
+const bencisco = 'https://www.youtube.com/watch?v=6JT2tU00ccs'
+
 const entries: Entry[] = [
-  {
-    id: '222-ortega-sune', puzzle: '222', method: 'ortega', category: 'OLL',
-    name: 'Sune', notation: "R U R' U R U2 R'",
-    recognition: 'Orient the last face when one U sticker already faces up.',
-    sourceUrl: 'https://speedcubedb.com/a/2x2/OrtegaOLL/Sune',
-  },
-  {
-    id: '222-ortega-opp-opp', puzzle: '222', method: 'ortega', category: 'PBL',
-    name: 'Diagonal Swap on Both Layers', notation: 'R2 F2 R2', setup: 'R2 F2 R2',
-    recognition: 'Both faces are oriented. Each layer needs a diagonal corner swap.',
-    sourceUrl: 'https://speedcubedb.com/a/2x2/OrtegaPBL',
-  },
   {
     id: '222-cll-sune-1', puzzle: '222', method: 'cll', category: 'Sune',
     name: 'CLL Sune 1', notation: "L' U2 L U2 L F' L' F",
@@ -36,12 +29,14 @@ const entries: Entry[] = [
     sourceUrl: bigFour + '#page=3',
   },
   {
+    verificationStatus: 'model-verified',
     id: '444-reduction-oll-parity', puzzle: '444', method: 'reduction', category: 'OLL Parity',
     name: 'Flipped Edge Pair', notation: "2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2",
     recognition: 'Hold the flipped edge pair at UF. 2R and 2L each turn one inner slice, written r and l in the source.',
     sourceUrl: 'https://www.youtube.com/watch?v=--cW3oTcaj0',
   },
   {
+    verificationStatus: 'model-verified',
     id: '444-reduction-pll-parity', puzzle: '444', method: 'reduction', category: 'PLL Parity',
     name: 'Opposite Edge Swap', notation: '2R2 U2 2R2 Uw2 2R2 Uw2 U2',
     recognition: 'Two opposite paired edges are exchanged. 2R is the single inner right slice, written r in the source.',
@@ -54,6 +49,7 @@ const entries: Entry[] = [
     sourceUrl: bigFive + '#page=1',
   },
   {
+    verificationStatus: 'model-verified',
     id: '555-reduction-edge-parity', puzzle: '555', method: 'reduction', category: 'Edge Parity',
     name: 'One Unpaired Final Edge',
     notation: "2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2",
@@ -67,6 +63,7 @@ const entries: Entry[] = [
     sourceUrl: 'https://strefa-kostek.pl/en/kursy/how-to-solve-a-6x6-cube',
   },
   {
+    verificationStatus: 'model-verified',
     id: '666-reduction-inner-wing-parity', puzzle: '666', method: 'reduction', category: 'Edge Parity',
     name: 'Flip the Inner Wings', notation: "3R2 B2 U2 3L U2 3R' U2 3R U2 F2 3R F2 3L' B2 3R2",
     recognition: 'Hold the flipped inner wings at UF. 3R and 3L each turn just the third slice from that side.',
@@ -79,6 +76,7 @@ const entries: Entry[] = [
     sourceUrl: 'https://www.youtube.com/watch?v=Y1phqqaSzfQ',
   },
   {
+    verificationStatus: 'model-verified',
     id: '777-reduction-outer-wing-parity', puzzle: '777', method: 'reduction', category: 'Edge Parity',
     name: 'Flip the Outer Wings', notation: "2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2",
     recognition: 'Hold the flipped outer wings at UF. The inner wings and middle edge stay paired.',
@@ -157,13 +155,39 @@ const entries: Entry[] = [
     recognition: 'Use when the last layer has odd permutation parity. Keep the bottom layer in the orientation shown.',
     sourceUrl: 'https://www.jaapsch.net/puzzles/square1.htm',
   },
+  {
+    id: 'fto-beginner-center-cycle', puzzle: 'fto', method: 'beginner', category: 'Last Centers',
+    name: 'Three-Center Cycle', notation: "R L R' L' r R' L R L' r'",
+    recognition: 'The edges and corners are already solved. Locate the three inner centers that need to cycle.',
+    sourceUrl: ftoGuide,
+  },
+  {
+    id: 'fto-bencisco-sledge', puzzle: 'fto', method: 'bencisco', category: 'Triples',
+    name: 'Sledge', notation: "R' L R L'",
+    recognition: 'Practice moving corners and their triangles while all edges stay in place.',
+    sourceUrl: bencisco + '&t=1757s',
+  },
+  {
+    id: 'fto-bencisco-bottom-triple', puzzle: 'fto', method: 'bencisco', category: 'Triples',
+    name: 'Last Bottom Triple Insert', notation: "L R L' R'",
+    recognition: 'Match the last bottom corner and its two triangles to the diagram before inserting the triple.',
+    sourceUrl: bencisco + '&t=2016s',
+  },
+  {
+    id: 'fto-bencisco-double-flip', puzzle: 'fto', method: 'bencisco', category: 'Last Three Triples',
+    name: 'Double Flip', notation: "R B' R' B R' L R L'",
+    recognition: 'Two corners need reorienting. Check the four associated triangle stickers to match the hold.',
+    sourceUrl: bencisco + '&t=2526s',
+  },
 ]
 
 // Use the published setup when supplied. Otherwise render the representative
 // practice state reached by reversing the published algorithm from solved.
-export const additionalCases: PuzzleCase[] = entries.map(({ setup, ...entry }, index) => ({
+const starterCases: PuzzleCase[] = entries.map(({ setup, verificationStatus = 'source-verified', ...entry }, index) => ({
   ...entry,
   caseNumber: index + 1,
-  verificationStatus: 'source-verified',
+  verificationStatus,
   visualizationSetup: setup ?? new Alg(entry.notation).invert().toString(),
 }))
+
+export const additionalCases = [...ortegaCases, ...starterCases]

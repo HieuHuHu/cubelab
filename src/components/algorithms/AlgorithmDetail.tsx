@@ -7,9 +7,10 @@ import type { ReferenceCase } from '../../types/algorithm'
 type AlgorithmDetailProps = {
   algorithm: ReferenceCase
   onClose: () => void
+  practiceUrl?: string
 }
 
-function AlgorithmDetail({ algorithm, onClose }: AlgorithmDetailProps) {
+function AlgorithmDetail({ algorithm, onClose, practiceUrl }: AlgorithmDetailProps) {
   const [copiedNotation, setCopiedNotation] = useState<string | null>(null)
   const [copyError, setCopyError] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -77,6 +78,8 @@ function AlgorithmDetail({ algorithm, onClose }: AlgorithmDetailProps) {
             <section className="mt-5" aria-labelledby="case-recognition-heading">
               <h3 id="case-recognition-heading" className="text-sm font-medium">Recognition</h3>
               <p className="mt-1 text-sm leading-relaxed text-cube-muted">{algorithm.recognition}</p>
+              {algorithm.startingOrientation && <p className="mt-2 text-sm text-cube-muted">Start with yellow on top and white on the bottom.</p>}
+              {algorithm.expectedResult && <p className="mt-2 text-sm text-cube-muted">{algorithm.expectedResult}</p>}
             </section>
 
             {algorithm.alternatives && algorithm.alternatives.length > 0 && (
@@ -100,11 +103,12 @@ function AlgorithmDetail({ algorithm, onClose }: AlgorithmDetailProps) {
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-cube-rule px-5 py-3 sm:px-6">
           <span className="text-xs text-cube-muted">
-            {algorithm.verificationStatus === 'source-verified' ? 'Listed by the reference source' : 'Unverified algorithm'}
+            {algorithm.verificationStatus === 'model-verified' ? 'Model verified' :
+              algorithm.verificationStatus === 'source-verified' ? 'Listed by the reference source' : 'Unverified algorithm'}
           </span>
-          <Link to={`/learning?view=trainer&case=${encodeURIComponent(algorithm.id)}${'puzzle' in algorithm ? `&puzzle=${algorithm.puzzle}&method=${algorithm.method}` : ''}`} className="ui-button text-xs">Practice This Case</Link>
+          <Link to={practiceUrl ?? `/learning?view=trainer&case=${encodeURIComponent(algorithm.id)}${'puzzle' in algorithm ? `&puzzle=${algorithm.puzzle}&method=${algorithm.method}` : ''}`} className="ui-button text-xs">Practice This Case</Link>
           <a href={algorithm.sourceUrl} target="_blank" rel="noreferrer" className="ui-button text-xs hover:bg-cube-hover">
-            Source reference
+            {algorithm.attribution ? `Source: ${algorithm.attribution}` : 'Source Reference'}
             <ExternalLink size={14} aria-hidden="true" />
           </a>
         </footer>

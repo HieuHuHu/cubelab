@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { inspectionDnfLimit, inspectionLimit, inspectionPenalty } from './inspection'
 import SessionControls from './SessionControls'
 import PuzzleSelect from '../layout/PuzzleSelect'
-import { puzzles, type PuzzleId } from '../../data/puzzles'
+import { defaultPuzzle, isPuzzleAvailable, puzzles, type PuzzleId } from '../../data/puzzles'
 import ScramblePreview from './ScramblePreview'
 import { useScramble } from './useScramble'
 import { useSpaceTimer } from './useSpaceTimer'
@@ -30,7 +30,11 @@ const timerColors = {
 }
 
 function SolveTimer() {
-  const { workspace: { timer: data, settings }, update } = useWorkspace()
+  const { workspace: { timer: savedTimer, settings }, update } = useWorkspace()
+  const savedActive = savedTimer.sessions.find(({ id }) => id === savedTimer.activeId) ?? savedTimer.sessions[0]
+  const available = isPuzzleAvailable(savedActive.puzzle, settings.showLegacyPuzzles)
+  // A view fallback leaves the saved Clock selection and data intact.
+  const data = available ? savedTimer : selectPuzzle(savedTimer, defaultPuzzle)
   const active = data.sessions.find(({ id }) => id === data.activeId) ?? data.sessions[0]
   const [selectedSession, setSelectedSession] = useState(() =>
     data.sessions.find(item => item.id === settings.defaultSession && item.puzzle === active.puzzle)?.id ?? active.id)
@@ -130,8 +134,8 @@ function SolveTimer() {
   }
 
   function switchPuzzle(id: PuzzleId) {
-    if (busy || id === session.puzzle) return
-    const timer = selectPuzzle(data, id)
+    if (busy || id === session.puzzle || !isPuzzleAvailable(id, settings.showLegacyPuzzles)) return
+    const timer = selectPuzzle(savedTimer, id)
     cancelHold()
     setSelectedSession(timer.activeId)
     save(timer)

@@ -1,7 +1,7 @@
 import { additionalCaseIds, isMethodProgressId } from './algorithms/caseIds'
 import { algorithms } from './algorithms'
-import { defaultPuzzle, isPuzzleId, puzzles, type PuzzleId } from './puzzles'
-import { nextSessionId, readTimerData, solveTime, type Session, type Solve, type TimerData } from '../components/timer/solveSessions'
+import { defaultPuzzle, isPuzzleId, type PuzzleId } from './puzzles'
+import { nextSessionId, readTimerData, type Session, type Solve, type TimerData } from '../components/timer/solveSessions'
 
 export const workspaceKey = 'cubelab:workspace-v2'
 const legacyWorkspaceKey = 'cubelab:workspace-v1'
@@ -14,11 +14,12 @@ export type Settings = {
   inspection: boolean
   precision: 1 | 2 | 3
   defaultSession: number | null
+  showLegacyPuzzles: boolean
   theme: 'light' | 'dark' | 'system'
 }
 
 export const defaultSettings: Settings = {
-  holdMs: 300, inspection: false, precision: 2, defaultSession: null, theme: 'dark',
+  holdMs: 300, inspection: false, precision: 2, defaultSession: null, theme: 'dark', showLegacyPuzzles: false,
 }
 
 export type Workspace = {
@@ -66,10 +67,11 @@ function validTimer(value: unknown, version: 1 | 2): value is BackupTimer {
       isPuzzleId(puzzle) && sessions.some(session => session.puzzle === puzzle && session.id === id))
 }
 
-function validSettings(value: unknown, timer: BackupTimer): value is Settings {
+function validSettings(value: unknown, timer: BackupTimer): value is Omit<Settings, 'showLegacyPuzzles'> & { showLegacyPuzzles?: boolean } {
   return isRecord(value) &&
     typeof value.holdMs === 'number' && holdOptions.includes(value.holdMs) &&
     typeof value.inspection === 'boolean' &&
+    (value.showLegacyPuzzles === undefined || typeof value.showLegacyPuzzles === 'boolean') &&
     (value.precision === 1 || value.precision === 2 || value.precision === 3) &&
     (value.defaultSession === null || timer.sessions.some(({ id }) => id === value.defaultSession)) &&
     (value.theme === 'dark' || value.theme === 'light' || value.theme === 'system')
@@ -93,7 +95,7 @@ export function parseBackup(contents: string): Workspace {
   if (!validSettings(value.settings, value.timer)) throw new Error('The backup has invalid settings.')
   // Construct the supported fields only. Preserve the order of solve history on replace.
   const { activeId, sessions } = value.timer
-  const { holdMs, inspection, precision, defaultSession, theme } = value.settings
+  const { holdMs, inspection, precision, defaultSession, theme, showLegacyPuzzles = false } = value.settings
   return {
     version: 2,
     timer: {
@@ -107,7 +109,7 @@ export function parseBackup(contents: string): Workspace {
     },
     favorites: [...new Set<string>(value.favorites)],
     learning: value.learning as Workspace['learning'],
-    settings: { holdMs, inspection, precision, defaultSession, theme },
+    settings: { holdMs, inspection, precision, defaultSession, theme, showLegacyPuzzles },
   }
 }
 
@@ -160,7 +162,11 @@ function mergeSolves(local: Solve[], incoming: Solve[]) {
   return [...local, ...extra].sort((a, b) => b.recordedAt - a.recordedAt)
 }
 
-export function mergeBackup(local: Workspace, incoming: Workspace): Workspace {
+export function mergeBackup(
+  local: Workspace,
+  incoming: Pick<Workspace, 'timer' | 'favorites' | 'learning'>,
+  preferIncomingSolves = false,
+): Workspace {
   const sessions = [...local.timer.sessions]
   const matches = incoming.timer.sessions.map(incomingSession =>
     sessions.findIndex(({ id, name, puzzle }) => puzzle === incomingSession.puzzle && id === incomingSession.id && name === incomingSession.name))
@@ -171,7 +177,11 @@ export function mergeBackup(local: Workspace, incoming: Workspace): Workspace {
       : sessions.findIndex(({ name, puzzle }, position) => available.has(position) && puzzle === session.puzzle && name === session.name)
     if (match >= 0) {
       available.delete(match)
-      sessions[match] = { ...sessions[match], solves: mergeSolves(sessions[match].solves, session.solves) }
+      const localSession = sessions[match]
+      const solves = preferIncomingSolves
+        ? mergeSolves(session.solves, localSession.solves)
+        : mergeSolves(localSession.solves, session.solves)
+      sessions[match] = { ...localSession, solves }
     } else {
       const id = sessions.some(({ id }) => id === session.id) ? nextSessionId(sessions) : session.id
       sessions.push({ ...session, id })
@@ -185,17 +195,15 @@ export function mergeBackup(local: Workspace, incoming: Workspace): Workspace {
   }
 }
 
-export function solveCsv({ sessions }: TimerData) {
-  function cell(value: string) {
-    // Keep spreadsheet apps from interpreting exported free text as a formula.
-    const text = /^\s*[=+@-]|^[\t\r\n]/.test(value) ? "'" + value : value
-    return '"' + text.replaceAll('"', '""') + '"'
-  }
-  return [
-    'Puzzle,Session,Recorded at,Raw milliseconds,Penalty,Adjusted milliseconds,Scramble',
-    ...sessions.flatMap(({ name, puzzle, solves }) => solves.map(solve =>
-      [cell(puzzles[puzzle].name), cell(name), new Date(solve.recordedAt).toISOString(), solve.inspectionExpired ? '' : solve.durationMs,
-        solve.penalty === 'dnf' ? 'DNF' : solve.penalty === '+2' ? cell('+2') : 'OK',
-        solve.penalty === 'dnf' ? '' : solveTime(solve), cell(solve.scramble)].join(','))),
-  ].join('\r\n')
+export function replaceBackup(local: Workspace, backup: Workspace): Workspace {
+  const archived = local.timer.sessions.filter(session => session.puzzle === 'clock')
+  if (!archived.length) return backup
+
+  return mergeBackup(backup, {
+    timer: { ...local.timer, sessions: archived },
+    favorites: [],
+    learning: local.learning['guide:clock:beginner']
+      ? { 'guide:clock:beginner': local.learning['guide:clock:beginner'] }
+      : {},
+  }, true)
 }

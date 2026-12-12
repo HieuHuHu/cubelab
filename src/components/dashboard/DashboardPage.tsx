@@ -2,7 +2,7 @@ import { BookOpen, Box, Clock3 } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useWorkspace } from '../../data/workspaceContext'
-import { defaultPuzzle, isPuzzleId, puzzles } from '../../data/puzzles'
+import { defaultPuzzle, isPuzzleAvailable, puzzles } from '../../data/puzzles'
 import PuzzleSelect from '../layout/PuzzleSelect'
 import { formatTime, selectPuzzle, solveTime } from '../timer/solveSessions'
 import MetricStrip from '../statistics/MetricStrip'
@@ -20,14 +20,15 @@ function practiceDuration(ms: number) {
 }
 
 export default function DashboardPage() {
-  const { workspace: { timer }, update } = useWorkspace()
+  const { workspace: { timer, settings: { showLegacyPuzzles } }, update } = useWorkspace()
   const [params, setParams] = useSearchParams()
-  const activity = useMemo(() => timer.sessions.flatMap(session => session.solves.map((solve, index) => ({
+  const activity = useMemo(() => timer.sessions.filter(session => isPuzzleAvailable(session.puzzle, showLegacyPuzzles)).flatMap(session => session.solves.map((solve, index) => ({
     solve, session, key: `${session.id}:${index}`,
-  }))).sort((a, b) => b.solve.recordedAt - a.solve.recordedAt).slice(0, 8), [timer.sessions])
-  const lastPuzzle = activity[0]?.session.puzzle ?? timer.sessions.find(session => session.id === timer.activeId)?.puzzle ?? defaultPuzzle
+  }))).sort((a, b) => b.solve.recordedAt - a.solve.recordedAt).slice(0, 8), [timer.sessions, showLegacyPuzzles])
+  const activePuzzle = timer.sessions.find(session => session.id === timer.activeId)?.puzzle
+  const lastPuzzle = activity[0]?.session.puzzle ?? (isPuzzleAvailable(activePuzzle, showLegacyPuzzles) ? activePuzzle : defaultPuzzle)
   const filter = params.get('puzzle')
-  const puzzle = isPuzzleId(filter) ? filter : lastPuzzle
+  const puzzle = isPuzzleAvailable(filter, showLegacyPuzzles) ? filter : lastPuzzle
   const stats = useMemo(() => practiceStats(timer.sessions, puzzle), [timer.sessions, puzzle])
 
   function openTimer(id: typeof puzzle) {

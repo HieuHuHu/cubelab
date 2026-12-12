@@ -1,5 +1,24 @@
 # Progress
 
+**2026-12-12** · Verified reference expansion through the first reduction pass.
+
+- **Phase 2.** Ortega covers 7 OLL and 5 PBL cases. Four-Look covers 10 orientation and 6 permutation cases using existing CFOP IDs. CLL and EG have starter cases. Beginner 3×3, Roux, and ZZ have method guides. The validator rejected one inherited T-perm alternative for Four-Look and found that one Ub alternative needs a starting U2.
+- **Phase 3.** Added Yau and Yau5 guides. Verified five existing parity cases across 4×4–7×7 using wing placement, orientation, preserved orbits, and center colors. The center, edge pairing, and last-edge collections are still partial.
+- **Practice checks.** In the local production preview, checked 24-item pagination, set and group filters, matching 2D and 3D Ortega start states, solved playback, shared mastery, existing CFOP favorites in Four-Look, an unlearned trainer draw, the Yau and Yau5 guides, and verified parity training. Also saved a disposable Timer solve, opened Statistics, and merged a browser-generated JSON backup with an added Ortega case ID.
+- **Build checks.** Lint, production build, and algorithm validation passed. The validator audited 157 records and ran independent stage checks on 12 Ortega cases, 16 Four-Look selections, and five parity cases. The existing 504 kB cubing.js 3D chunk warning remains. The backup test supplied a disposable File and inspected the export payload.
+
+**2026-12-12** · Algorithm library phase 1 audited all 147 existing cases and established the [source and validation policy](ALGORITHM-COVERAGE.md). The reusable validator checked IDs, source URLs, legal notation, and Square-1 slice cuts. Checked the Square-1 cut mapping against 182 slices in 16 cubing.js scrambles. Lint and production build passed. The case audit establishes move legality, with independent recognition and outcome checks reserved for the next phase.
+
+**2026-12-12** · FTO launch and opt-in Clock verified in the local production preview.
+
+- **Timing and records.** Matched the visible FTO scramble preview to the cubing.js state. Verified Space hold and release, saving an FTO solve, editing its +2 penalty, automatic inspection DNF at 17 seconds, and isolated Statistics and Dashboard records. Direct checks covered both inspection thresholds and incomplete averages.
+- **Clock archive.** Opened a saved v2 workspace with an active Clock session and no legacy preference. Verified the 3×3 fallback leaves the saved Clock selection intact. With legacy puzzles enabled, Clock history, +2, statistics, and scramble preview returned and persisted after reload. Direct checks covered both event-status transition dates.
+- **Learning.** Checked the FTO Beginner and Bencisco guides, favorites, mastery, and diagram-first training from selected and favorite pools. Four drills have published sources. Direct model checks confirmed each setup and algorithm and checked the affected piece groups.
+- **Data.** Verified JSON and CSV export payloads with hidden Clock, CSV validation and repeat merge, v1 JSON replacement retaining Clock, and v2 JSON merge restoring FTO solves and mastery. Direct checks covered old CSV headers, duplicate names, quoted fields, penalties, and Clock conflicts.
+- **Checks.** ESLint and the production build passed. The existing 504 kB cubing.js 3D chunk warning remains. No dependency change was needed.
+
+## Previous multi-puzzle verification
+
 **2026-12-12** · Multi-puzzle workspace verified in the local production preview.
 
 - **Timer and previews.** Generated and rendered scrambles for 2×2 through 7×7, Pyraminx, Skewb, Megaminx, Square-1, and Clock. In the browser, matched each SVG to its actual cubing.js player state and notation, saved a solve for every puzzle, and verified puzzle changes were disabled during solves. Also checked rapid switching, last session selection, and reload. A narrow-screen Megaminx check retained all seven notation lines without horizontal overflow.
@@ -22,15 +41,15 @@
 
 ## Lint and production build
 
-Both `npm run lint` and `npm run build` passed after each module and after integration. Vite retains the existing cubing.js 3D warning at about 504 kB minified. The shared Recharts chunk is about 403 kB minified and loads from Dashboard and Statistics.
+Both `npm run lint` and `npm run build` passed for the FTO and Clock update. Vite retains the existing cubing.js 3D warning at about 504 kB minified. The shared Recharts chunk is about 403 kB minified and loads from Dashboard and Statistics.
 
 ## Remaining limits
 
 - Local storage is scoped to one browser and origin. Concurrent tabs can still overwrite snapshots.
-- Cross and Clock use guide-based practice with Timer scrambles. The new case libraries cover starter drills. Some case diagrams show a representative state obtained by reversing the sourced solution from solved.
+- Cross and Clock use guide-based practice with Timer scrambles. The FTO library covers four starter drills. Its diagrams show representative states obtained by reversing the sourced solutions from solved.
 - The browser test supplied a disposable File to the real import input, captured the generated download Blobs, and exercised both confirmation outcomes. The native file chooser and OS-level save prompt were outside this test.
 - Interactive 3D Details depends on browser graphics support. There is no checked-in automated test suite or CI workflow.
 
 ## Recommended next task
 
-Smoke-test the multi-puzzle build on the deployed production origin with disposable data, including the native backup file picker.
+Continue the partial CLL and EG sets with independently sourced case states. The [coverage report](ALGORITHM-COVERAGE.md) lists the remaining library phases.

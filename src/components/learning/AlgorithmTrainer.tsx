@@ -11,14 +11,19 @@ import { caseCategories } from './learningOptions'
 export default function AlgorithmTrainer({
   selected, initial, collection = algorithms, learnUrl = '/learning',
 }: { selected: string[]; initial: ReferenceCase | undefined; collection?: ReferenceCase[]; learnUrl?: string }) {
-  const { workspace: { favorites } } = useWorkspace()
+  const { workspace: { favorites, learning } } = useWorkspace()
   const availableCategories = collection === algorithms ? caseCategories : [...new Set(collection.map(item => item.category))]
   const [categories, setCategories] = useState<string[]>(availableCategories)
-  const [source, setSource] = useState<'all' | 'selected' | 'favorites'>(initial || selected.length ? 'selected' : 'all')
+  const [source, setSource] = useState<'all' | 'verified' | 'selected' | 'favorites' | 'unlearned'>(initial || selected.length ? 'selected' : 'all')
   const [current, setCurrent] = useState<ReferenceCase | null>(initial ?? null)
   const [revealed, setRevealed] = useState(false)
-  const pool = collection.filter(algorithm => algorithm.verificationStatus === 'source-verified' && categories.includes(algorithm.category) &&
-    (source === 'all' || (source === 'favorites' ? favorites : selected).includes(algorithm.id)))
+  const pool = collection.filter(algorithm => {
+    if (algorithm.verificationStatus === 'unverified' || !categories.includes(algorithm.category)) return false
+    if (source === 'verified') return algorithm.verificationStatus === 'model-verified'
+    if (source === 'unlearned') return (learning[algorithm.id] ?? 'not-learned') === 'not-learned'
+    if (source === 'all') return true
+    return (source === 'favorites' ? favorites : selected).includes(algorithm.id)
+  })
   const shown = pool.some(({ id }) => id === current?.id) ? current : null
 
   function drawCase() {
@@ -54,6 +59,9 @@ export default function AlgorithmTrainer({
             <option value="all">All Cases</option>
             <option value="selected">Selected Cases</option>
             <option value="favorites">Favorites</option>
+            <option value="unlearned">Not Learned</option>
+            {collection.some(algorithm => algorithm.verificationStatus === 'model-verified') &&
+              <option value="verified">Model-Verified Cases</option>}
           </select>
         </label>
         <p className="text-sm text-cube-muted tabular-nums" role="status">{pool.length} eligible {pool.length === 1 ? 'case' : 'cases'}</p>
@@ -68,6 +76,7 @@ export default function AlgorithmTrainer({
           <div className="grid gap-5 p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
             <AlgorithmVisualization key={shown.id} algorithm={shown} size="trainer" />
             <div className="min-w-0">
+              {shown.startingOrientation && <p className="mb-2 text-sm text-cube-muted">Hold yellow on top and white on the bottom.</p>}
               {revealed ? <div className="space-y-2">
                 <h3 className="text-base font-semibold">{shown.name}{shown.nickname?.[0] ? ` (${shown.nickname[0]})` : ''}</h3>
                 <p className="font-data text-base leading-7 wrap-break-word" translate="no">{shown.notation}</p>

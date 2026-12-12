@@ -25,6 +25,10 @@ function AlgorithmVisualization({
   const [thumbnail, setThumbnail] = useState<string | null>(null)
   const isDetail = size === 'detail'
   const puzzle = 'puzzle' in algorithm ? algorithm.puzzle : null
+  const orientation = algorithm.startingOrientation ?? (puzzle ? '' : caseOrientation)
+  const setup = algorithm.visualizationSetup
+  const playbackSetup = setup && (orientation ? orientation + ' ' + setup : setup)
+  const use3D = !puzzle || (puzzle === '222' && algorithm.verificationStatus === 'model-verified')
 
   useEffect(() => {
     const container = containerRef.current
@@ -81,8 +85,7 @@ function AlgorithmVisualization({
 
   useEffect(() => {
     const playerMount = playerMountRef.current
-    const setup = algorithm.visualizationSetup
-    if (!isDetail || !visible || !playerMount || !setup) {
+    if (!isDetail || !visible || !playerMount || !playbackSetup) {
       return
     }
 
@@ -102,8 +105,8 @@ function AlgorithmVisualization({
           puzzle: puzzle ? puzzles[puzzle].visualization.puzzle : '3x3x3',
           alg: algorithm.notation,
           experimentalSetupAnchor: 'start',
-          visualization: puzzle ? puzzles[puzzle].visualization.format : '3D',
-          experimentalSetupAlg: puzzle ? setup : `${caseOrientation} ${setup}`,
+          visualization: use3D ? '3D' : '2D',
+          experimentalSetupAlg: playbackSetup,
           experimentalDragInput: 'auto',
           background: 'none',
           colorScheme: 'dark',
@@ -118,7 +121,7 @@ function AlgorithmVisualization({
         player.setAttribute('aria-label', `${algorithm.name} case cube state`)
         playerMount.appendChild(player)
 
-        if (puzzle) {
+        if (!use3D) {
           await player.experimentalModel.currentPattern.get()
           if (!cancelled) {
             playerRef.current = player
@@ -166,7 +169,7 @@ function AlgorithmVisualization({
       player?.pause()
       player?.remove()
     }
-  }, [algorithm.name, algorithm.notation, algorithm.visualizationSetup, isDetail, visible, puzzle])
+  }, [algorithm.name, algorithm.notation, playbackSetup, isDetail, visible, puzzle, use3D])
 
   const dimensions = isDetail
     ? 'h-64 w-full'
@@ -190,7 +193,7 @@ function AlgorithmVisualization({
           className="absolute inset-0 overflow-hidden"
         />
       )}
-      {puzzle && !isDetail && visible && algorithm.visualizationSetup && <ScramblePreview scramble={algorithm.visualizationSetup} puzzle={puzzle} />}
+      {puzzle && !isDetail && visible && playbackSetup && <ScramblePreview scramble={playbackSetup} puzzle={puzzle} />}
       {thumbnail && <img src={thumbnail} alt="" width={104} height={104} className="size-full object-contain p-1.5" />}
       {(!algorithm.visualizationSetup || failed || !(isDetail ? ready : puzzle ? visible : thumbnail)) && (
         <div className="pointer-events-none flex h-full flex-col items-center justify-center gap-1 text-cube-muted">
@@ -204,7 +207,7 @@ function AlgorithmVisualization({
       )}
       {isDetail && !failed && ready && (
         <>
-          {!puzzle && <p className="pointer-events-none absolute top-3 left-2 text-xs text-cube-muted">Drag to rotate</p>}
+          {use3D && <p className="pointer-events-none absolute top-3 left-2 text-xs text-cube-muted">Drag to rotate</p>}
           <button
             type="button"
             className="ui-button absolute top-2 right-2 text-xs"

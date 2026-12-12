@@ -1,12 +1,13 @@
 import { lazy, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { defaultPuzzle, isPuzzleId } from '../../data/puzzles'
+import { defaultPuzzle, isPuzzleAvailable, puzzles } from '../../data/puzzles'
 import ReferenceSelectors from '../algorithms/ReferenceSelectors'
 import { algorithms } from '../../data/algorithms'
 import { learningStates } from '../../data/workspace'
 import { useWorkspace } from '../../data/workspaceContext'
 import type { AlgorithmCategory } from '../../types/algorithm'
 import AlgorithmVisualization from '../algorithms/AlgorithmVisualization'
+import CasePages from '../algorithms/CasePages'
 import CrossLearningGuide from '../algorithms/CrossLearningGuide'
 import AlgorithmTrainer from './AlgorithmTrainer'
 import LearningStatus from './LearningStatus'
@@ -17,10 +18,12 @@ const PuzzleReference = lazy(() => import('../algorithms/PuzzleReference'))
 const categories = ['Cross', ...caseCategories] as const
 
 export default function LearningPage() {
+  const { workspace: { settings: { showLegacyPuzzles } } } = useWorkspace()
   const [params] = useSearchParams()
   const requested = params.get('puzzle')
-  const puzzle = isPuzzleId(requested) ? requested : defaultPuzzle
-  return puzzle === '333' ? <CfopLearning /> : <PuzzleReference puzzle={puzzle} learning />
+  const puzzle = isPuzzleAvailable(requested, showLegacyPuzzles) ? requested : defaultPuzzle
+  const guide = puzzles['333'].methods.some(({ id }) => id !== 'cfop' && id === params.get('method'))
+  return puzzle === '333' && !guide ? <CfopLearning /> : <PuzzleReference puzzle={puzzle} learning />
 }
 
 function CfopLearning() {
@@ -42,7 +45,7 @@ function CfopLearning() {
     <div className="workspace-page">
       <header className="workspace-header">
         <h1 className="workspace-title">Learning</h1>
-        <ReferenceSelectors puzzle="333" method="cfop" onPuzzle={value => setParams(trainer ? { puzzle: value, view: 'trainer' } : { puzzle: value }, { replace: true })} onMethod={() => {}} />
+        <ReferenceSelectors puzzle="333" method="cfop" onPuzzle={value => setParams(trainer ? { puzzle: value, view: 'trainer' } : { puzzle: value }, { replace: true })} onMethod={method => setParams(trainer ? { method, view: 'trainer' } : { method }, { replace: true })} />
         <nav aria-label="Learning views" className="flex gap-2">
           <Link aria-current={!trainer ? 'page' : undefined} className={`ui-button ${!trainer ? 'ui-primary' : ''}`}
             to={category === 'Cross' ? '/learning' : `/learning?category=${category}`}>Learn</Link>
@@ -82,8 +85,9 @@ function CfopLearning() {
                 <span className="text-sm text-cube-muted tabular-nums" role="status">{selection.length} selected for training</span>
                 {selection.length > 0 && <Link className="ui-button" to="/learning?view=trainer">Practice Selection</Link>}
               </div>
-              <ul className="grid gap-px border-y border-cube-rule bg-cube-rule xl:grid-cols-2">
-                {cases.map(algorithm => (
+              <CasePages key={category} cases={cases}>{items => (
+                <ul className="grid gap-px border-y border-cube-rule bg-cube-rule xl:grid-cols-2">
+                {items.map(algorithm => (
                   <li key={algorithm.id} className="learning-row grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-3 bg-cube-base p-3">
                     <AlgorithmVisualization algorithm={algorithm} />
                     <div className="min-w-0 space-y-1.5">
@@ -103,7 +107,8 @@ function CfopLearning() {
                     </div>
                   </li>
                 ))}
-              </ul>
+                </ul>
+              )}</CasePages>
             </>
           )}
         </>
