@@ -1,6 +1,8 @@
 import { Alg } from 'cubing/alg'
 import type { PuzzleCase } from '../../types/algorithm'
 import { ortegaCases } from './ortegaCases'
+import { advancedCases } from './advancedCases'
+import { lastLayerCases } from './lastLayerCases'
 
 type Entry = Omit<PuzzleCase, 'caseNumber' | 'verificationStatus' | 'visualizationSetup'> & {
   setup?: string
@@ -16,12 +18,6 @@ const ftoGuide = 'https://speedcubing.org/pages/how-to-solve-an-fto'
 const bencisco = 'https://www.youtube.com/watch?v=6JT2tU00ccs'
 
 const entries: Entry[] = [
-  {
-    id: '222-cll-sune-1', puzzle: '222', method: 'cll', category: 'Sune',
-    name: 'CLL Sune 1', notation: "L' U2 L U2 L F' L' F",
-    recognition: 'Keep the complete first layer on the bottom. Match the side stickers as well as the single oriented U corner.',
-    sourceUrl: 'https://www.speedcubedb.com/a/2x2/CLL/CLL_Sune_1',
-  },
   {
     id: '444-reduction-edge-pair', puzzle: '444', method: 'reduction', category: 'Edge Pairing',
     name: 'Last Two Edges', notation: "Uw' R U R' F R' F' R Uw",
@@ -190,4 +186,4 @@ const starterCases: PuzzleCase[] = entries.map(({ setup, verificationStatus = 's
   visualizationSetup: setup ?? new Alg(entry.notation).invert().toString(),
 }))
 
-export const additionalCases = [...ortegaCases, ...starterCases]
+export const additionalCases = [...ortegaCases, ...lastLayerCases, ...advancedCases, ...starterCases]

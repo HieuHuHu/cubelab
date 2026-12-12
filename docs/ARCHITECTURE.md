@@ -27,9 +27,9 @@ CubeLab is a static React 19 and TypeScript single-page app, built with Vite and
 
 ## Algorithm collections and validation
 
-Collection sets and groups reference canonical case IDs. Four-Look points into CFOP. CLL, EG, Yau, and Yau5 can share cases with other methods. Favorites and mastery continue to use the case ID, so existing backups still load. Search and filters run on case metadata. Case lists render up to 24 results at a time. Diagrams and players load on demand.
+Collection sets and groups reference canonical case IDs. Four-Look points into CFOP. CMLL and COLL share their oriented cases with PLL, and ZZ shares COLL. CLL, EG, Yau, and Yau5 can share cases with other methods. Favorites and mastery continue to use the case ID, so existing backups still load. Search and filters run on case metadata. Case lists render up to 24 results at a time. Diagrams and players load on demand.
 
-Run `npm run validate:algorithms` to check the inventory and puzzle-model legality. Ortega checks published sticker and bar patterns. Four-Look checks case recognition, completed stages, preserved layers, and explicit alternative alignments. Reduction parity checks protected pieces, expected wing permutations and orientations, and center colors. The [coverage report](ALGORITHM-COVERAGE.md) records evidence and gaps.
+Run `npm run validate:algorithms` to check the inventory and puzzle-model legality. Ortega checks published sticker and bar patterns. CLL and EG enumerate corner classes and validate bottom permutations. CFOP checks recognition keys taken from separate setup references. CMLL, COLL, and LSE verify protected pieces and the intended solving stage. Four-Look checks case recognition, completed stages, preserved layers, and explicit alternative alignments. Reduction parity checks protected pieces, expected wing permutations and orientations, and center colors. The [coverage report](ALGORITHM-COVERAGE.md) records evidence and gaps.
 
 ## Event status and availability
 

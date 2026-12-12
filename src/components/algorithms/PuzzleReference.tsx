@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { additionalCases } from '../../data/algorithms/additionalCases'
-import { algorithms } from '../../data/algorithms'
+import { algorithms, sourceAlgorithms } from '../../data/algorithms/index'
 import { fourLookAlternativeAuf, fourLookNames, getAlgorithmSets, type AlgorithmSet } from '../../data/algorithms/collections'
 import { methodProgressId } from '../../data/algorithms/caseIds'
 import { methodGuides, type MethodGuide } from '../../data/algorithms/methodGuides'
@@ -52,8 +52,9 @@ function MethodReference({ puzzle, method, methodName, learning, trainer, select
     sets?.find(set => set.groups.some(group => group.caseIds.some(id => id === initialId))) ?? sets?.[0]
   const group = activeSet?.groups.find(item => item.name === params.get('group'))
   const mastery = learningStates.find(state => state === params.get('mastery')) ?? ''
-  const methodCases: ReferenceCase[] = puzzle === '333' ? (sets ? algorithms : [])
-    : additionalCases.filter(item => item.puzzle === puzzle && (sets || item.method === method))
+  const puzzleCases = additionalCases.filter(item => item.puzzle === puzzle && (sets || item.method === method))
+  const methodCases: ReferenceCase[] = puzzle === '333' && sets
+    ? [...(method === 'four-look' ? sourceAlgorithms : algorithms), ...puzzleCases] : puzzleCases
   const byId = new Map(methodCases.map(item => [item.id, item]))
   const setIds = activeSet?.groups.flatMap(item => item.caseIds)
   const groupIds = group?.caseIds ?? setIds

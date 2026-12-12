@@ -5,6 +5,10 @@ import { createServer } from 'vite'
 import { getPuzzleGeometryByName } from 'cubing/puzzle-geometry'
 import { hasParityCheck, verifyReductionParity, verifyFourLook, verifyOrtega } from './algorithm-stages.mjs'
 
+import { verifyAdvancedSets } from './validate-advanced-3x3.mjs'
+import { verifyCfop } from './validate-cfop.mjs'
+import { verifyLastLayerSets } from './validate-2x2-last-layer.mjs'
+
 const square1Cuts = [[11, 0], [5, 6], [23, 12], [17, 18]]
 
 function square1Piece(wedge) {
@@ -43,13 +47,21 @@ async function main() {
     server: { middlewareMode: true, hmr: false, watch: null },
   })
   try {
-    const { algorithms } = await vite.ssrLoadModule('/src/data/algorithms/index.ts')
+    const { sourceAlgorithms: algorithms, algorithms: publishedCfop } = await vite.ssrLoadModule('/src/data/algorithms/index.ts')
+    const { cfopAlternativeAuf } = await vite.ssrLoadModule('/src/data/algorithms/cfopAlternatives.ts')
+    verifyCfop(algorithms, await puzzles['3x3x3'].kpuzzle(), applyNotation, cfopAlternativeAuf)
     const { additionalCases } = await vite.ssrLoadModule('/src/data/algorithms/additionalCases.ts')
     const { additionalCaseIds } = await vite.ssrLoadModule('/src/data/algorithms/caseIds.ts')
     const { ortegaEntries } = await vite.ssrLoadModule('/src/data/algorithms/ortegaCases.ts')
-    const { ortegaSets, fourLookSets, fourLookAlternativeAuf } = await vite.ssrLoadModule('/src/data/algorithms/collections.ts')
+    const { advancedSets, lastLayerSets, ortegaSets, fourLookSets, fourLookAlternativeAuf } = await vite.ssrLoadModule('/src/data/algorithms/collections.ts')
     const registry = (await vite.ssrLoadModule('/src/data/puzzles.ts')).puzzles
     const cases = [...algorithms, ...additionalCases]
+    const advancedIds = new Set(advancedSets.flatMap(set => set.groups.flatMap(group => group.caseIds)))
+    verifyAdvancedSets(advancedSets, new Map([...publishedCfop, ...additionalCases].map(row => [row.id, row])),
+      await puzzles['3x3x3'].kpuzzle(), applyNotation)
+    const lastLayerIds = new Set(lastLayerSets.flatMap(set => set.groups.flatMap(group => group.caseIds)))
+    assert.deepEqual(lastLayerSets.map(set => set.groups.flatMap(group => group.caseIds).length), [42, 43, 43])
+    verifyLastLayerSets(lastLayerSets, new Map(cases.map(row => [row.id, row])), await puzzles['2x2x2'].kpuzzle(), applyNotation)
     const ids = new Set()
     const models = new Map()
     const ortegaById = new Map(ortegaEntries.map(entry => [entry.id, entry]))
@@ -86,7 +98,7 @@ async function main() {
           if (!geometry.has(playerId)) geometry.set(playerId, getPuzzleGeometryByName(playerId, { allMoves: true, orientCenters: true }).get3d())
           verifyReductionParity(algorithm, model, geometry.get(playerId), applyNotation)
           checkedParity += 1
-        } else if (algorithm.verificationStatus === 'model-verified') {
+        } else if (algorithm.verificationStatus === 'model-verified' && !lastLayerIds.has(algorithm.id) && !advancedIds.has(algorithm.id)) {
           assert.fail('missing independent case validation')
         }
         if (fourLookIds.has(algorithm.id)) {
@@ -105,6 +117,9 @@ async function main() {
     assert.equal(checkedFourLook, fourLookIds.size, 'all four-look selections must pass recognition and outcome checks')
     console.log(checkedOrtega + ' Ortega cases and ' + checkedFourLook + ' four-look selections passed independent start-state and solve-stage checks.')
     assert.equal(checkedParity, 5, 'all five reduction parity cases must pass')
+    console.log('CMLL (42), COLL (42), and LSE (15 source drills) passed independent recognition and stage checks.')
+    console.log('119 CFOP recognition states, primary solutions, and retained alternative alignments passed.')
+    console.log('CLL (42), EG-1 (43), and EG-2 (43) passed start-state, exhaustive top-pattern, and full solve checks.')
     console.log(checkedParity + ' reduction parity cases passed wing, center-color, and protected-piece checks.')
     if (failures) process.exitCode = 1
   } finally {

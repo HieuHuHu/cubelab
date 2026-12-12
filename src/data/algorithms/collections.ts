@@ -1,4 +1,6 @@
 import type { PuzzleId } from '../puzzles'
+import { advancedRows } from './advancedCases'
+import { lastLayerCases, lastLayerSource } from './lastLayerCases'
 
 export type AlgorithmSet = {
   id: string
@@ -45,19 +47,43 @@ export const fourLookSets: readonly AlgorithmSet[] = [
   },
 ]
 
+const sharedOrientedCases = {
+  cll: ['222-ortega-adjacent-top', '222-ortega-diagonal-top'],
+  'eg-1': ['222-ortega-adjacent-both'],
+  'eg-2': ['222-ortega-adjacent-diagonal', '222-ortega-opp-opp'],
+} as const
+
+export const lastLayerSets: readonly AlgorithmSet[] = (['cll', 'eg-1', 'eg-2'] as const).map(id => {
+  const cases = lastLayerCases.filter(row => row.method === id)
+  return {
+    id, name: id.toUpperCase(), sourceUrl: lastLayerSource,
+    groups: ['Sune', 'Anti-Sune', 'H', 'Pi', 'U', 'T', 'L', 'Oriented Corners'].map(name => ({
+      name,
+      caseIds: [
+        ...cases.filter(row => row.category === name).map(row => row.id),
+        ...(name === 'Oriented Corners' ? sharedOrientedCases[id] : []),
+      ],
+    })),
+  }
+})
+
+export const advancedSets: readonly AlgorithmSet[] = (['cmll', 'lse', 'coll'] as const).map(id => {
+  const rows = advancedRows.filter(row => row[2] === id)
+  const groups = [...new Set(rows.map(row => row[3]))].map(name => ({
+    name, caseIds: rows.filter(row => row[3] === name).map(row => row[0]) as string[],
+  }))
+  if (id === 'cmll') groups.push({ name: 'Oriented Corners', caseIds: ['pll-t', 'pll-y'] })
+  if (id === 'coll') groups.push({ name: 'Oriented Corners', caseIds: ['pll-aa', 'pll-e'] })
+  return { id, name: id.toUpperCase(), sourceUrl: lastLayerSource + '#L' + rows[0][7], groups }
+})
+
 const setsByMethod: Record<string, readonly AlgorithmSet[]> = {
   '222:ortega': ortegaSets,
-  '222:cll': [{ id: 'cll', name: 'CLL', sourceUrl: 'https://www.speedsolving.com/wiki/index.php/CLL_Method', groups: [
-    { name: 'Sune', caseIds: ['222-cll-sune-1'] },
-    { name: 'Oriented Corners', caseIds: ['222-ortega-adjacent-top', '222-ortega-diagonal-top'] },
-  ] }],
-  '222:eg-1': [{ id: 'eg-1', name: 'EG-1', sourceUrl: 'https://www.speedsolving.com/wiki/index.php/EG', groups: [
-    { name: 'Oriented Corners', caseIds: ['222-ortega-adjacent-both'] },
-  ] }],
-  '222:eg-2': [{ id: 'eg-2', name: 'EG-2', sourceUrl: 'https://www.speedsolving.com/wiki/index.php/EG', groups: [
-    { name: 'Oriented Corners', caseIds: ['222-ortega-adjacent-diagonal', '222-ortega-opp-opp'] },
-  ] }],
+  ...Object.fromEntries(lastLayerSets.map(set => ['222:' + set.id, [set]])),
   '333:four-look': fourLookSets,
+  '333:roux': advancedSets.filter(set => set.id !== 'coll'),
+  '333:zz': advancedSets.filter(set => set.id === 'coll'),
+  '333:coll': advancedSets.filter(set => set.id === 'coll'),
   '444:yau': [{ id: 'parity', name: 'Reduction Parity', sourceUrl: 'https://www.cubeskills.com/tutorials/intermediate-tips-and-yau-method', groups: [
     { name: 'OLL Parity', caseIds: ['444-reduction-oll-parity'] },
     { name: 'PLL Parity', caseIds: ['444-reduction-pll-parity'] },

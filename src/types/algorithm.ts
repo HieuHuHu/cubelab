@@ -28,7 +28,7 @@ export interface AlgorithmCase {
 
 export interface PuzzleCase extends Omit<AlgorithmCase, 'category' | 'id'> {
   id: AdditionalCaseId
-  puzzle: Exclude<PuzzleId, '333'>
+  puzzle: PuzzleId
   method: string
   category: string
 }

@@ -1,5 +1,13 @@
 # Progress
 
+**2026-12-12** · Completed the 2×2 last-layer sets and independent CFOP audit. Expanded Roux and ZZ practice.
+
+- **2×2.** CLL (42), EG-1 (43), and EG-2 (43) cover all top corner patterns for their method. Validation checks source holds, twists, bottom bar counts, and complete solves. Existing Sune and shared Ortega IDs are preserved.
+- **CFOP.** All 119 case diagrams match separate reference setups. Every primary meets its stage goal. Three invalid PLL alternatives were excluded, and one Ub variant now includes a starting U2.
+- **Roux and ZZ.** Added all 42 CMLL and 42 COLL patterns, plus 15 sourced LSE drills. COLL is available under ZZ. The trainer and diagram renderer use the existing UI and IDs.
+- **Verification.** Lint, production build, and algorithm validation passed after each delivered phase. The final validator audits 374 records. Browser smoke checks covered CLL group selection and 3D controls, both EG oriented groups, Roux LSE training, ZZ COLL navigation, and the filtered Aa alternatives. The existing 504 kB cubing.js chunk warning remains.
+- **Source and verification gate.** Winter Variation, VLS, ZBLL, and EOLine need independent case fixtures or recognition evidence before publication. Details and source candidates are in [Algorithm Coverage](ALGORITHM-COVERAGE.md). Reduction and the remaining puzzle phases remain queued.
+
 **2026-12-12** · Verified reference expansion through the first reduction pass.
 
 - **Phase 2.** Ortega covers 7 OLL and 5 PBL cases. Four-Look covers 10 orientation and 6 permutation cases using existing CFOP IDs. CLL and EG have starter cases. Beginner 3×3, Roux, and ZZ have method guides. The validator rejected one inherited T-perm alternative for Four-Look and found that one Ub alternative needs a starting U2.
@@ -52,4 +60,4 @@ Both `npm run lint` and `npm run build` passed for the FTO and Clock update. Vit
 
 ## Recommended next task
 
-Continue the partial CLL and EG sets with independently sourced case states. The [coverage report](ALGORITHM-COVERAGE.md) lists the remaining library phases.
+Establish independent starting-pattern fixtures for Winter Variation and ZBLL before importing their full sets. The [coverage report](ALGORITHM-COVERAGE.md) lists source candidates and the queued puzzle phases.

@@ -21,14 +21,17 @@ Counts refer to cases. Rows that share canonical IDs overlap. The source-reviewe
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | 2×2 | Ortega OLL | 7 | 7 | 7 | 0 | Complete, excluding the solved skip. |
 | 2×2 | Ortega PBL | 5 | 5 | 5 | 0 | Complete using the five-case convention in the HCubist sheet. Flip the cube for the reversed adjacent/diagonal hold. |
-| 2×2 | CLL | 42 | 3 | 2 | 1 existing Sune case needs independent placement checks | Remaining twisted corner cases. |
-| 2×2 | EG-1 | 43, including PBL | 1 | 1 | 0 published | Remaining EG-1 cases. |
-| 2×2 | EG-2 | 43, including PBL | 2 | 2 | 0 published | Remaining EG-2 cases. |
-| 3×3 | CFOP F2L, OLL, PLL | 41 / 57 / 21 | 119 | 16 within Four-Look | 103 outside Four-Look lack independent checks in this validator | Finish recognition and outcome audit. |
+| 2×2 | CLL | 42 | 42 | 42 | 0 | Complete, excluding the solved skip. |
+| 2×2 | EG-1 | 43 | 43 | 43 | 0 | Complete, including 3 oriented cases. |
+| 2×2 | EG-2 | 43 | 43 | 43 | 0 | Complete, including 3 oriented cases. |
+| 3×3 | CFOP F2L, OLL, PLL | 41 / 57 / 21 | 119 | 119 | 3 inherited PLL alternatives excluded | Complete. One Ub alternate includes a verified starting U2. |
 | 3×3 | Four-Look, 2-Look OLL | 10 | 10 | 10 | 0 | All unsolved patterns in the cited beginner reference. |
 | 3×3 | Four-Look, 2-Look PLL | 6 | 6 | 6 | 1 inherited T alternative excluded from Four-Look. An Ub variant needs a starting U2. | All unsolved patterns in the cited beginner reference. |
-| 3×3 | Beginner, Roux, ZZ | Guide-based | 0 | 0 | 0 | CMLL (42), LSE drills, EOLine drills, and ZZ last-layer collections. |
-| 3×3 | COLL, Winter Variation, VLS, ZBLL | 42 / 27 / 432 / 493 by the listed Wiki conventions | 0 | 0 | 0 | Source-reviewed setups and licensing for all four. |
+| 3×3 | Beginner | Guide-based | 0 | 0 | 0 | Four-Look provided separately. |
+| 3×3 | Roux CMLL | 42 | 42 | 42 | 0 | Complete, including 2 shared CFOP cases. |
+| 3×3 | Roux LSE | 15 reference drills | 15 | 15 | 0 | 11 edge orientation and 4 edge permutation drills. Other recognition systems may use different groupings. |
+| 3×3 | ZZ and COLL | 42 COLL cases | 42 | 42 | 0 | COLL is complete and shared with ZZ. EOLine drills remain. |
+| 3×3 | Winter Variation, VLS, ZBLL | 27 / 432 / 493 by the listed Wiki conventions | 0 | 0 | 0 | Independent case fixtures and candidate alignment remain pending. |
 | 4×4 | Reduction and Yau | Technique-based | 3 | 2 | 1 edge pairing drill | Center drills, more edge pairing and parity variants. Yau shares the two parity cases. |
 | 5×5 | Reduction and Yau5 | Technique-based | 2 | 1 | 1 L2E drill | Center, pairing, and L2E families. Yau5 shares both records. |
 | 6×6 | Reduction | Technique-based | 2 | 1 | 1 pairing drill | Center, pairing, and last-edge families. |
@@ -41,6 +44,20 @@ Counts refer to cases. Rows that share canonical IDs overlap. The source-reviewe
 | Clock | Beginner | Legacy guide | 0 | 0 | 0 | Guide and saved practice remain available with legacy puzzles enabled. |
 
 The Ortega starting diagrams use the HCubist sticker patterns and the five published PBL bar configurations. Four-Look recognition is checked against orientation patterns and permutations described by [CubeSkills](https://www.cubeskills.com/tutorials/4-look-last-layer) and [Speedcubing.org](https://speedcubing.org/pages/4-look-last-layer-tutorial). Its choices reuse the existing CFOP cases. Reduction parity checks use the two wing positions on the targeted edge of each size and validate color-equivalent centers. The existing per-case links identify the published sequences.
+
+## 2×2 last-layer evidence
+
+The CLL, EG-1, and EG-2 records use one published sequence and source setup per twisted case from [Cube Trainer at 8127297](https://github.com/cellonty/cube-trainer/blob/81272971cc1e212a32645badf3292ea7153d8746/lib/data/alg_data.dart#L1651), which attributes its case data to SpeedCubeDB. See the [MIT notice](CUBE-TRAINER-MIT.txt). The three additional oriented cases use [Cube Tools](https://bradleykh.github.io/CubeTools/tutorials/2x2-advanced/eg/#oriented). The other five share existing Ortega IDs. The original CLL Sune 1 ID is retained.
+
+The validator checks the source hold, corner orientation family, bottom-layer bar count, and full solve in cubing.js. It independently enumerates top corner permutations and legal twists, then compares the complete set of patterns up to U alignment and side-color reference. This catches duplicate and missing cases, even when every sequence in a dataset solves its own diagram.
+
+## 3×3 verification evidence and next gate
+
+CFOP recognition uses a compact reference key for each of the 119 published setups from the separately maintained [Cube Trainer data](https://github.com/cellonty/cube-trainer/blob/81272971cc1e212a32645badf3292ea7153d8746/lib/data/alg_data.dart#L7). The Cubing.js checker compares the displayed state with that key and tests the actual solution goal. It checks the F2L target pair with the cross and other slots protected, OLL with the first two layers protected, and PLL permutation up to U alignment. Aa, Ab, and T each had one inherited alternate that fails the canonical full-PLL hold. Their raw references remain available for the audit. The verified library excludes those variants.
+
+CMLL and COLL compare their case coverage against all 42 unsolved corner classes and verify the solved-block or oriented-cross prerequisites. LSE checks the named edge-orientation layouts or edge permutations and the resulting edge stage. The setup and one variant for each new drill are anchored in [Cube Trainer's CMLL and LSE data](https://github.com/cellonty/cube-trainer/blob/81272971cc1e212a32645badf3292ea7153d8746/lib/data/alg_data.dart#L1223) or [its COLL data](https://github.com/cellonty/cube-trainer/blob/81272971cc1e212a32645badf3292ea7153d8746/lib/data/alg_data.dart#L829).
+
+The [MIT Winter Variation package](https://jsr.io/@moishy/algsets/doc/wv) derives recognition from its primary algorithms. That leaves the independent starting-pattern gate unresolved. VLS sources use different coverage conventions, with [HCubist listing 189](https://hcubist.com/learn/algorithms/zbll/) and [Cubemuch listing 432](https://cubemuch.com/en/algs/3x3/). ZBTrain is a candidate for the [472 non-PLL ZBLL cases](https://github.com/loltreeman/ZBTrain), but its case identities and starting alignments still need to be checked against an independent fixture. These advanced sets remain pending, along with EOLine drills and the later puzzle phases.
 
 ## Reference inventory
 

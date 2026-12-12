@@ -28,7 +28,7 @@ function AlgorithmVisualization({
   const orientation = algorithm.startingOrientation ?? (puzzle ? '' : caseOrientation)
   const setup = algorithm.visualizationSetup
   const playbackSetup = setup && (orientation ? orientation + ' ' + setup : setup)
-  const use3D = !puzzle || (puzzle === '222' && algorithm.verificationStatus === 'model-verified')
+  const use3D = !puzzle || puzzle === '333' || (puzzle === '222' && algorithm.verificationStatus === 'model-verified')
 
   useEffect(() => {
     const container = containerRef.current

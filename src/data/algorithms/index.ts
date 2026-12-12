@@ -2,6 +2,7 @@ import type { AlgorithmCategory, AlgorithmCase } from '../../types/algorithm';
 import { f2lAlgorithms } from './f2l';
 import { ollAlgorithms } from './oll';
 import { pllAlgorithms } from './pll';
+import { cfopAlternativeAuf } from './cfopAlternatives';
 
 export { f2lAlgorithms, ollAlgorithms, pllAlgorithms };
 
@@ -11,8 +12,17 @@ export const algorithmCounts: Record<AlgorithmCategory, number> = {
   PLL: pllAlgorithms.length,
 };
 
-export const algorithms: AlgorithmCase[] = [
+export const sourceAlgorithms: AlgorithmCase[] = [
   ...f2lAlgorithms,
   ...ollAlgorithms,
   ...pllAlgorithms,
 ];
+
+export const algorithms: AlgorithmCase[] = sourceAlgorithms.map(caseData => ({
+  ...caseData,
+  alternatives: caseData.alternatives?.flatMap((notation, index) => {
+    const auf = cfopAlternativeAuf[caseData.id]?.[index];
+    return auf === null ? [] : [auf ? auf + ' ' + notation : notation];
+  }),
+  verificationStatus: 'model-verified',
+}));

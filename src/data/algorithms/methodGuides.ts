@@ -57,7 +57,7 @@ export const methodGuides: Record<string, MethodGuide> = {
     source: 'https://www.speedsolving.com/wiki/index.php/EG',
     stages: [
       ['First face', 'Build a white face. Check that exactly one side has a matching pair of bottom stickers.'],
-      ['Last layer', 'Turn the cube around the vertical axis to match the bar and identify the top corner pattern. The starter case here covers the pattern where both faces are already oriented.'],
+      ['Last layer', 'Turn the cube around the vertical axis to match the bar and identify the top corner pattern. If both faces are already oriented, choose the matching top permutation from Oriented Corners.'],
     ],
   },
   '222:eg-2': {
@@ -65,7 +65,7 @@ export const methodGuides: Record<string, MethodGuide> = {
     source: 'https://www.speedsolving.com/wiki/index.php/EG',
     stages: [
       ['First face', 'Build a white face with no matching bottom pair on any side. The bottom corners need a diagonal swap.'],
-      ['Last layer', 'Keep the white face on the bottom. Match the top-corner pattern and use the appropriate EG-2 case. The two starter cases here cover adjacent and diagonal top swaps.'],
+      ['Last layer', 'Keep the white face on the bottom. Match the top-corner pattern and use the appropriate EG-2 case. If both faces are already oriented, use the Oriented Corners group.'],
     ],
   },
   '333:four-look': {
