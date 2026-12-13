@@ -1,5 +1,12 @@
 # Progress
 
+**2026-12-13** · Added a CI workflow and timer math regression tests.
+
+- **CI.** Pull requests targeting `main` and pushes to `main` run `npm ci`, `npm test`, lint, the production build, and algorithm validation on Ubuntu with Node 24, npm caching, and read-only repository contents permissions.
+- **Tests.** Eleven Node tests exercise production timer math, including +2 before trimming, DNF thresholds, incomplete averages, ao5/ao12/ao50/ao100, and rolling best ao5. Timer calculations and the dependency lockfile are unchanged.
+- **Local verification.** All five commands passed on Node 24.16.0 and npm 11.13.0. Algorithm validation audited 374 cases. Vite retained the 504 kB cubing.js 3D bundle warning. The clean install reported deprecated ESLint 9.39.5 and 8 audit findings (7 moderate and 1 critical).
+- **GitHub Actions.** The [first run on draft PR #1](https://github.com/HieuHuHu/cubelab/actions/runs/49114557423) passed all five commands on the hosted Ubuntu runner.
+
 **2026-12-12** · Completed the 2×2 last-layer sets and independent CFOP audit. Expanded Roux and ZZ practice.
 
 - **2×2.** CLL (42), EG-1 (43), and EG-2 (43) cover all top corner patterns for their method. Validation checks source holds, twists, bottom bar counts, and complete solves. Existing Sune and shared Ortega IDs are preserved.
@@ -56,8 +63,8 @@ Both `npm run lint` and `npm run build` passed for the FTO and Clock update. Vit
 - Local storage is scoped to one browser and origin. Concurrent tabs can still overwrite snapshots.
 - Cross and Clock use guide-based practice with Timer scrambles. The FTO library covers four starter drills. Its diagrams show representative states obtained by reversing the sourced solutions from solved.
 - The browser test supplied a disposable File to the real import input, captured the generated download Blobs, and exercised both confirmation outcomes. The native file chooser and OS-level save prompt were outside this test.
-- Interactive 3D Details depends on browser graphics support. There is no checked-in automated test suite or CI workflow.
+- Interactive 3D Details depends on browser graphics support. Automated tests cover timer math and algorithm data. Browser workflows are still checked manually.
 
 ## Recommended next task
 
-Establish independent starting-pattern fixtures for Winter Variation and ZBLL before importing their full sets. The [coverage report](ALGORITHM-COVERAGE.md) lists source candidates and the queued puzzle phases.
+Review the dependency audit findings in a separate maintenance task.
