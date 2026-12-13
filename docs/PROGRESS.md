@@ -5,7 +5,7 @@
 - **CI.** Pull requests targeting `main` and pushes to `main` run `npm ci`, `npm test`, lint, the production build, and algorithm validation on Ubuntu with Node 24, npm caching, and read-only repository contents permissions.
 - **Tests.** Eleven Node tests exercise production timer math, including +2 before trimming, DNF thresholds, incomplete averages, ao5/ao12/ao50/ao100, and rolling best ao5. Timer calculations and the dependency lockfile are unchanged.
 - **Local verification.** All five commands passed on Node 24.16.0 and npm 11.13.0. Algorithm validation audited 374 cases. Vite retained the 504 kB cubing.js 3D bundle warning. The clean install reported deprecated ESLint 9.39.5 and 8 audit findings (7 moderate and 1 critical).
-- **GitHub Actions.** Local verification completed before the first GitHub Actions run for this workflow.
+- **GitHub Actions.** The [first run on draft PR #1](https://github.com/HieuHuHu/cubelab/actions/runs/49114557423) passed all five commands on the hosted Ubuntu runner.
 
 **2026-12-12** · Completed the 2×2 last-layer sets and independent CFOP audit. Expanded Roux and ZZ practice.
 
@@ -67,4 +67,4 @@ Both `npm run lint` and `npm run build` passed for the FTO and Clock update. Vit
 
 ## Recommended next task
 
-Confirm the first CI result on a pull request targeting `main`. Then review the dependency audit findings separately from CI work.
+Review the dependency audit findings in a separate maintenance task.
