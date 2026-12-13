@@ -30,6 +30,7 @@ Open the URL shown by Vite. CubeLab opens Algorithms. Use the sidebar to switch 
 
 | Command | Purpose |
 | --- | --- |
+| `npm test` | Run the timer math regression tests with Node.js. |
 | `npm run lint` | Run ESLint. |
 | `npm run validate:algorithms` | Audit algorithm data and verify cases with model assertions. |
 | `npm run build` | Check TypeScript and write the static site to `dist/`. |

@@ -1,4 +1,4 @@
-import { defaultPuzzle, puzzles, type PuzzleId } from '../../data/puzzles'
+import { defaultPuzzle, puzzles, type PuzzleId } from '../../data/puzzles.ts'
 
 export type Penalty = 'ok' | '+2' | 'dnf'
 
