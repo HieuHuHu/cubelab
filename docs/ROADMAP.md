@@ -11,6 +11,7 @@ CubeLab has shipped its first desktop MVP. Prioritize complete daily-practice wo
 | Cross-tab saves | Exclusive writes, concurrent solve additions, conflict recovery, and compatible backups. |
 | Everyday timing | Optional inspection, confirmed session management, and session metrics through ao100. |
 | Practice review | Dashboard, trends, filtered Statistics, personal records, and session summaries. |
+| Daily drills and review | Case-to-trainer links with filter return, scoped mastery and favorite pools, and individual attempt review from Timer or Statistics. |
 | CFOP learning | Cross guide, individual case mastery, and a trainer for random, selected, and favorite cases. |
 | Multi-puzzle workspace | Puzzle timers with matching previews and isolated sessions, per-puzzle records, sourced starter cases, method guides, and version 2 backups. |
 | FTO and Clock archive | FTO timer, native preview, Beginner and Bencisco learning, four sourced drills, opt-in Clock, event status, and solve CSV import. |

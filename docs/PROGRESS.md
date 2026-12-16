@@ -1,5 +1,11 @@
 # Progress
 
+**2026-12-16** · Connected case practice and session review.
+
+- Algorithms and Learning now open a case directly in Trainer. The return link restores the collection, search, favorites, mastery filter and page. Needs Review uses the existing Learning status alongside Not Learned, Favorites and Selected Cases.
+- Open Review session from Timer history or Review in the Statistics summary. The review respects date and session filters, shows eligible current averages through ao100 and lets users inspect each attempt, penalty, raw time and scramble.
+- Local tests passed (17/17), including pool and navigation checks. Lint and production build passed with the existing 3D warning. Disposable Chrome checks covered CFOP page two, filtered Ortega and CFOP practice, reveal by keyboard, empty pools, refresh, Timer to review, short and 100-attempt sessions, +2, DNF, inspection expiry, Escape, date filtering and 360 px layouts. Next, measure worker activity and route payloads.
+
 **2026-12-16** · Protected workspace writes across tabs.
 
 - Reproduced data loss on the baseline. Changing precision in a stale Settings tab erased a just-saved solve. All writers now share one Web Lock and check the original snapshot. Concurrent additions to unchanged session history survive. Other conflicts pause saving, with a downloadable copy and confirmed reload. Failed imports leave the active data intact.

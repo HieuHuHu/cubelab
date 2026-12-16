@@ -1,5 +1,6 @@
 import { Play, RotateCw, Square, Trash2 } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { inspectionDnfLimit, inspectionLimit, inspectionPenalty } from './inspection'
 import SessionControls from './SessionControls'
 import PuzzleSelect from '../layout/PuzzleSelect'
@@ -293,7 +294,13 @@ function SolveTimer() {
       </div>
 
       <section aria-labelledby="history-heading" className="mt-7">
-        <h2 id="history-heading" className="mb-3 text-xl font-semibold tracking-tight text-cube-ink">Solve history</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="history-heading" className="text-xl font-semibold tracking-tight text-cube-ink">Solve history</h2>
+          {!busy && history.length > 0 && (
+            <Link className="text-sm text-cube-accent hover:underline"
+              to={`/statistics?puzzle=${session.puzzle}&session=${session.id}&review=${session.id}`}>Review session</Link>
+          )}
+        </div>
         <div className="solve-ledger">
           {history.length === 0 ? (
             <p className="px-5 py-6 text-sm text-cube-muted">Complete a solve to see its time and scramble here.</p>

@@ -7,6 +7,8 @@ import AlgorithmFilters, {
 } from './components/algorithms/AlgorithmFilters'
 import AlgorithmSearch from './components/algorithms/AlgorithmSearch'
 import CasePages from './components/algorithms/CasePages'
+import { caseFilters, drillUrl } from './components/algorithms/caseNavigation'
+import { caseCategories } from './components/learning/learningOptions'
 import { defaultPuzzle, isPuzzleAvailable, puzzles } from './data/puzzles'
 import ReferenceSelectors from './components/algorithms/ReferenceSelectors'
 import CrossLearningGuide from './components/algorithms/CrossLearningGuide'
@@ -65,11 +67,11 @@ function AlgorithmLibrary() {
 }
 
 function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles').PuzzleId) => void }) {
-  const [, setParams] = useSearchParams()
-  const [activeCategory, setActiveCategory] =
-    useState<AlgorithmCategoryFilter>('All')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [favoriteOnly, setFavoriteOnly] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const category = params.get('category')
+  const activeCategory = category === 'Cross' ? 'Cross' : caseCategories.find(value => value === category) ?? 'All'
+  const searchQuery = params.get('q') ?? ''
+  const favoriteOnly = params.get('favorites') === '1'
   const { workspace: { favorites: favoriteIds }, update } = useWorkspace()
   const [selectedAlgorithm, setSelectedAlgorithm] =
     useState<AlgorithmCase | null>(null)
@@ -97,11 +99,12 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
     })
   }, [activeCategory, favoriteIds, favoriteOnly, searchQuery])
 
+  function filter(changes: Record<string, string>) {
+    setParams(caseFilters(params, changes), { replace: true })
+  }
+
   function changeCategory(category: AlgorithmCategoryFilter) {
-    setActiveCategory(category)
-    if (category === 'Cross') {
-      setFavoriteOnly(false)
-    }
+    filter({ category: category === 'All' ? '' : category, ...(category === 'Cross' && { favorites: '' }) })
   }
 
   function toggleFavorite(id: string) {
@@ -114,9 +117,7 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
   }
 
   function clearFilters() {
-    setSearchQuery('')
-    setActiveCategory('All')
-    setFavoriteOnly(false)
+    filter({ q: '', category: '', favorites: '' })
   }
 
   return (
@@ -129,7 +130,7 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
           </div>
           <ReferenceSelectors puzzle="333" method="cfop" onPuzzle={onPuzzle} onMethod={method => setParams({ method }, { replace: true })} />
           <div role="search" className="w-full sm:max-w-xs">
-            <AlgorithmSearch value={searchQuery} onChange={setSearchQuery} />
+            <AlgorithmSearch value={searchQuery} onChange={q => filter({ q })} />
           </div>
         </header>
 
@@ -138,8 +139,8 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
             activeCategory={activeCategory}
             onCategoryChange={changeCategory}
             favoriteOnly={favoriteOnly}
-            onFavoriteOnlyChange={setFavoriteOnly}
-            favoriteCount={favoriteIds.length}
+            onFavoriteOnlyChange={value => filter({ favorites: value ? '1' : '' })}
+            favoriteCount={algorithms.filter(item => favoriteIds.includes(item.id)).length}
             algorithms={algorithms}
           />
         </section>
@@ -169,6 +170,7 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
                   <AlgorithmCard<AlgorithmCase>
                     key={algorithm.id}
                     algorithm={algorithm}
+                    practiceUrl={drillUrl(params, algorithm.id, 'algorithms')}
                     favorite={favoriteIds.includes(algorithm.id)}
                     onToggleFavorite={toggleFavorite}
                     onSelect={setSelectedAlgorithm}
@@ -201,6 +203,7 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
       {selectedAlgorithm && (
         <AlgorithmDetail
           algorithm={selectedAlgorithm}
+          practiceUrl={drillUrl(params, selectedAlgorithm.id, 'algorithms')}
           onClose={() => setSelectedAlgorithm(null)}
         />
       )}

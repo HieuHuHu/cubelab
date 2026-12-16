@@ -19,6 +19,8 @@ Select a puzzle in Timer to switch to its last-used session. History from before
 
 When several tabs are open, CubeLab saves under a Web Lock on HTTPS or localhost. Compatible solve additions are combined. If a tab cannot save safely, download its unsaved copy before reloading the saved workspace. Review the copy before merging solves in Settings, since it may contain previously deleted history. Reapply settings or destructive changes only after reviewing the saved data.
 
+Use **Practice** on a case to drill it, then return to the filtered list. **Needs Review** selects cases marked Learning. Open **Review session** in Timer history or **Review** in Statistics to inspect individual attempts and current averages.
+
 ## Local development
 
 Use Node.js 24 and npm.
@@ -32,7 +34,7 @@ Open the URL shown by Vite. CubeLab opens Algorithms. Use the sidebar to switch 
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Run the timer math and workspace regression tests with Node.js. |
+| `npm test` | Run the timer math, workspace and training regression tests with Node.js. |
 | `npm run lint` | Run ESLint. |
 | `npm run validate:algorithms` | Audit algorithm data and verify cases with model assertions. |
 | `npm run build` | Check TypeScript and write the static site to `dist/`. |

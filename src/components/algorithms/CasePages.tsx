@@ -1,12 +1,20 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 const pageSize = 24
 
 export default function CasePages<T>({ cases, children }: { cases: readonly T[]; children: (items: T[]) => ReactNode }) {
-  const [requestedPage, setPage] = useState(1)
+  const [params, setParams] = useSearchParams()
+  const requestedPage = Number(params.get('page'))
   const totalPages = Math.max(1, Math.ceil(cases.length / pageSize))
-  const page = Math.min(requestedPage, totalPages)
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, totalPages) : 1
   const start = (page - 1) * pageSize
+  function setPage(value: number) {
+    const next = new URLSearchParams(params)
+    if (value === 1) next.delete('page')
+    else next.set('page', String(value))
+    setParams(next, { replace: true })
+  }
   return (
     <>
       {totalPages > 1 && (

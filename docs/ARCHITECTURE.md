@@ -32,6 +32,8 @@ CubeLab is a static React 19 and TypeScript single-page app, built with Vite and
 
 Collection sets and groups reference canonical case IDs. Four-Look points into CFOP. CMLL and COLL share their oriented cases with PLL, and ZZ shares COLL. CLL, EG, Yau, and Yau5 can share cases with other methods. Favorites and mastery continue to use the case ID, so existing backups still load. Search and filters run on case metadata. Case lists render up to 24 results at a time. Diagrams and players load on demand.
 
+Collection filters, page, drill ID, origin and pool use hash query parameters. Return links resolve only to Algorithms or Learning. Trainer intersects the chosen collection and categories with the selected pool, excluding unverified cases. Needs Review uses `learning`, and an absent mastery record means Not Learned.
+
 Run `npm run validate:algorithms` to check the inventory and puzzle-model legality. Ortega checks published sticker and bar patterns. CLL and EG enumerate corner classes and validate bottom permutations. CFOP checks recognition keys taken from separate setup references. CMLL, COLL, and LSE verify protected pieces and the intended solving stage. Four-Look checks case recognition, completed stages, preserved layers, and explicit alternative alignments. Reduction parity checks protected pieces, expected wing permutations and orientations, and center colors. The [coverage report](ALGORITHM-COVERAGE.md) records evidence and gaps.
 
 ## Event status and availability
@@ -45,6 +47,7 @@ Visibility is independent of event status. Clock remains a registered puzzle and
 - The timer uses `performance.now()` for elapsed time and inspection. A Vite module worker requests scrambles by registered cubing.js event ID. The Timer checks the event and request number before accepting a response. Puzzle controls lock during inspection and solving. The matching 2D player loads on demand. FTO uses cubing.js 0.66.1’s built-in `fto` scramble event and puzzle model. Original CFOP diagrams retain yellow on U and white on D.
 - Single times and finite means include +2, and DNFs are excluded from single-time records, means, and distributions. Ao5 and ao12 trim one fastest and one slowest attempt. Ao50 and ao100 trim 5% from each end, rounded up. DNFs rank last, and averages with DNFs left after trimming are recorded as DNF.
 - Records, charts, and distributions select one puzzle. Best and rolling averages use consecutive attempts within each session. Dashboard activity can show solves across currently visible puzzles. Statistics filters apply before computing a window. Incomplete windows and DNF averages produce gaps in charts. Dashboard practice duration sums raw timed attempts.
+- Session review opens by session ID in Statistics using the current filters. It sorts attempts newest first and reuses Timer math for current averages, adjusted singles and DNF handling. Reload opens the newest attempt.
 
 ## Boundaries
 

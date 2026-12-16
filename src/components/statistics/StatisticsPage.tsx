@@ -6,6 +6,7 @@ import { useWorkspace } from '../../data/workspaceContext'
 import { formatTime, selectPuzzle, summarizeSolves } from '../timer/solveSessions'
 import MetricStrip from './MetricStrip'
 import PracticeChart from './PracticeChart'
+import SessionReview from './SessionReview'
 import { practiceStats } from './practiceStats'
 
 function dateStart(value: string, dayOffset = 0) {
@@ -36,10 +37,12 @@ export default function StatisticsPage() {
         (start === null || recordedAt >= start) && (end === null || recordedAt < end)),
     })), [puzzleSessions, sessionId, start, end])
   const summary = useMemo(() => practiceStats(sessions, puzzle), [sessions, puzzle])
+  const review = sessions.find(session => String(session.id) === params.get('review'))
 
   function changeFilter(key: string, value: string) {
     const next = new URLSearchParams(params)
     if (key === 'puzzle') next.delete('session')
+    if (key !== 'review') next.delete('review')
     if (value) next.set(key, value)
     else next.delete(key)
     setParams(next, { replace: true })
@@ -106,13 +109,26 @@ export default function StatisticsPage() {
                 <tbody>{sessions.map(session => {
                   const row = summarizeSolves(session.solves)
                   return <tr key={session.id} className="border-t border-cube-rule">
-                    <th scope="row" className="max-w-56 px-3 py-2 text-left font-medium wrap-anywhere">{session.name}</th>
+                    <th scope="row" className="max-w-56 px-3 py-2 text-left font-medium wrap-anywhere">
+                      <div className="flex flex-wrap items-center gap-x-3">
+                        {session.name}
+                        {row.count > 0 && (
+                          <button type="button" className="min-h-8 text-cube-accent hover:underline" aria-haspopup="dialog"
+                            aria-label={`Review ${session.name}`} onClick={() => changeFilter('review', String(session.id))}>
+                            Review
+                          </button>
+                        )}
+                      </div>
+                    </th>
                     {[row.count.toLocaleString(), row.dnf.toLocaleString(), formatTime(row.best), formatTime(row.mean), formatTime(row.worst)].map((value, index) =>
                       <td key={index} className="px-3 py-2">{value}</td>)}
                   </tr>
                 })}</tbody>
               </table>
             </div>
+            {review && review.solves.length > 0 && (
+              <SessionReview key={review.id} session={review} onClose={() => changeFilter('review', '')} />
+            )}
           </section>
         </>}
     </div>

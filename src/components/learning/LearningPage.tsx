@@ -8,6 +8,7 @@ import { useWorkspace } from '../../data/workspaceContext'
 import type { AlgorithmCategory } from '../../types/algorithm'
 import AlgorithmVisualization from '../algorithms/AlgorithmVisualization'
 import CasePages from '../algorithms/CasePages'
+import { caseListUrl, drillUrl } from '../algorithms/caseNavigation'
 import CrossLearningGuide from '../algorithms/CrossLearningGuide'
 import AlgorithmTrainer from './AlgorithmTrainer'
 import LearningStatus from './LearningStatus'
@@ -36,6 +37,8 @@ function CfopLearning() {
   const requested = params.get('category')
   const category = caseCategories.find(value => value === requested) ?? 'Cross'
   const cases = algorithms.filter(algorithm => algorithm.category === category)
+  const learnUrl = caseListUrl(params)
+  const trainerUrl = learnUrl + (learnUrl.includes('?') ? '&' : '?') + 'view=trainer'
 
   function showCategory(value: 'Cross' | AlgorithmCategory) {
     setParams(value === 'Cross' ? {} : { category: value }, { replace: true })
@@ -48,11 +51,12 @@ function CfopLearning() {
         <ReferenceSelectors puzzle="333" method="cfop" onPuzzle={value => setParams(trainer ? { puzzle: value, view: 'trainer' } : { puzzle: value }, { replace: true })} onMethod={method => setParams(trainer ? { method, view: 'trainer' } : { method }, { replace: true })} />
         <nav aria-label="Learning views" className="flex gap-2">
           <Link aria-current={!trainer ? 'page' : undefined} className={`ui-button ${!trainer ? 'ui-primary' : ''}`}
-            to={category === 'Cross' ? '/learning' : `/learning?category=${category}`}>Learn</Link>
-          <Link aria-current={trainer ? 'page' : undefined} className={`ui-button ${trainer ? 'ui-primary' : ''}`} to="/learning?view=trainer">Trainer</Link>
+            to={learnUrl}>Learn</Link>
+          <Link aria-current={trainer ? 'page' : undefined} className={`ui-button ${trainer ? 'ui-primary' : ''}`} to={trainerUrl}>Trainer</Link>
         </nav>
       </header>
-      {trainer ? <AlgorithmTrainer key={initial?.id ?? 'random'} selected={selected} initial={initial} /> : (
+      {trainer ? <AlgorithmTrainer key={initial?.id ?? 'random'} selected={selected} initial={initial} learnUrl={learnUrl}
+        collection={category === 'Cross' ? algorithms : cases} /> : (
         <>
           <div className="mb-5 grid grid-cols-2 gap-px border-y border-cube-rule bg-cube-rule sm:grid-cols-4" role="group" aria-label="Learning categories">
             {categories.map(value => {
@@ -95,6 +99,8 @@ function CfopLearning() {
                       <p className="font-data text-sm wrap-break-word" translate="no">{algorithm.notation}</p>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <LearningStatus id={algorithm.id} name={algorithm.name} />
+                        <Link to={drillUrl(params, algorithm.id, 'learning')} className="text-sm text-cube-accent hover:underline"
+                          aria-label={`Practice ${algorithm.name}`}>Practice</Link>
                         <label className="flex min-h-9 items-center gap-2 text-sm">
                           <input type="checkbox" name="selected-case" value={algorithm.id} checked={selection.includes(algorithm.id)}
                             className="size-4 accent-cube-accent" onChange={event => {

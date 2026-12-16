@@ -1,10 +1,12 @@
 import { Check, Copy, Heart } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import AlgorithmVisualization from './AlgorithmVisualization'
 import type { ReferenceCase } from '../../types/algorithm'
 
 type AlgorithmCardProps<T extends ReferenceCase> = {
   algorithm: T
+  practiceUrl: string
   favorite: boolean
   onToggleFavorite: (id: string) => void
   onSelect: (algorithm: T) => void
@@ -12,6 +14,7 @@ type AlgorithmCardProps<T extends ReferenceCase> = {
 
 function AlgorithmCard<T extends ReferenceCase>({
   algorithm,
+  practiceUrl,
   favorite,
   onToggleFavorite,
   onSelect,
@@ -76,6 +79,9 @@ function AlgorithmCard<T extends ReferenceCase>({
           >
             Details
           </button>
+          {algorithm.verificationStatus !== 'unverified' && (
+            <Link to={practiceUrl} className="ui-button text-xs hover:bg-cube-hover" aria-label={`Practice ${algorithm.name}`}>Practice</Link>
+          )}
           <button
             type="button"
             onClick={() => onToggleFavorite(algorithm.id)}
