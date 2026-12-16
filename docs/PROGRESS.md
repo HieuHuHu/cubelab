@@ -1,5 +1,11 @@
 # Progress
 
+**2026-12-16** · Verification baseline for workspace and practice improvements.
+
+- Reused the Node 24 workflow and timer tests from [draft PR #1](https://github.com/HieuHuHu/cubelab/pull/1) at `b2c24d6`. They are on GitHub and have not yet merged into `main`.
+- Local checks passed on Node 24.16.0. All 11 tests passed, ESLint and the production build succeeded, and the validator passed 374/374 cases. Minified entry JS was 360.99 kB (105.29 kB gzip), PracticeChart 403.48 kB and cubing.js 3D 504.00 kB. Only the 3D chunk triggered Vite's size warning.
+- Next, reproduce and prevent stale writes from another tab.
+
 **2026-12-13** · Added a CI workflow and timer math regression tests.
 
 - **CI.** Pull requests targeting `main` and pushes to `main` run `npm ci`, `npm test`, lint, the production build, and algorithm validation on Ubuntu with Node 24, npm caching, and read-only repository contents permissions.
