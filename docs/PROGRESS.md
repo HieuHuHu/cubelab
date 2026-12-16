@@ -1,5 +1,11 @@
 # Progress
 
+**2026-12-16** · Protected workspace writes across tabs.
+
+- Reproduced data loss on the baseline. Changing precision in a stale Settings tab erased a just-saved solve. All writers now share one Web Lock and check the original snapshot. Concurrent additions to unchanged session history survive. Other conflicts pause saving, with a downloadable copy and confirmed reload. Failed imports leave the active data intact.
+- Local tests passed (15/15), including four new persistence checks. Lint and the production build passed with the existing 504 kB warning. In disposable Chrome tabs, held the lock until two real solve saves queued, then verified both survived. Checked stale settings, reset, merge and replace, a reset during timing, draft download, refresh, confirmed recovery by JSON merge, v1 loading, v2 replacement and reload, and unavailable Web Locks.
+- Preview tests used a worker message guard after discovering recursive scramble workers in the baseline build. Measure it separately in the performance milestone. Next, improve case practice and session review.
+
 **2026-12-16** · Verification baseline for workspace and practice improvements.
 
 - Reused the Node 24 workflow and timer tests from [draft PR #1](https://github.com/HieuHuHu/cubelab/pull/1) at `b2c24d6`. They are on GitHub and have not yet merged into `main`.
@@ -66,7 +72,7 @@ Both `npm run lint` and `npm run build` passed for the FTO and Clock update. Vit
 
 ## Remaining limits
 
-- Local storage is scoped to one browser and origin. Concurrent tabs can still overwrite snapshots.
+- Cross-tab protection requires updated clients with Web Locks on HTTPS or localhost. Older tabs can bypass the lock. Drafts are memory-only when session storage is unavailable.
 - Cross and Clock use guide-based practice with Timer scrambles. The FTO library covers four starter drills. Its diagrams show representative states obtained by reversing the sourced solutions from solved.
 - The browser test supplied a disposable File to the real import input, captured the generated download Blobs, and exercised both confirmation outcomes. The native file chooser and OS-level save prompt were outside this test.
 - Interactive 3D Details depends on browser graphics support. Automated tests cover timer math and algorithm data. Browser workflows are still checked manually.

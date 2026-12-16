@@ -19,6 +19,7 @@ import {
   selectPuzzle,
   selectSession,
   type Penalty,
+  type Solve,
   type TimerData,
 } from './solveSessions'
 import './SolveTimer.css'
@@ -84,17 +85,17 @@ function SolveTimer() {
     return () => window.clearTimeout(timeout)
   }, [inspectionAt])
 
-  function save(nextData: TimerData) {
-    update(current => ({ ...current, timer: nextData }))
+  function save(nextData: TimerData, attempt?: Solve) {
+    update(current => ({ ...current, timer: nextData }), attempt && { session, solve: attempt })
   }
 
-  function updateSolves(solves: typeof history) {
+  function updateSolves(solves: typeof history, attempt?: Solve) {
     save({
       ...selectSession(data, session),
       sessions: data.sessions.map((item) =>
         item.id === session.id ? { ...item, solves } : item,
       ),
-    })
+    }, attempt)
   }
 
   function createSession(name: string) {
@@ -160,10 +161,8 @@ function SolveTimer() {
   }
 
   function finishSolve(notation: string, durationMs: number, penalty: Penalty, inspectionExpired?: true) {
-    updateSolves([
-      { durationMs, scramble: notation, recordedAt: Date.now(), penalty, ...(inspectionExpired && { inspectionExpired }) },
-      ...history,
-    ])
+    const attempt = { durationMs, scramble: notation, recordedAt: Date.now(), penalty, ...(inspectionExpired && { inspectionExpired }) }
+    updateSolves([attempt, ...history], attempt)
     setStartedAt(null)
     requestScramble()
   }

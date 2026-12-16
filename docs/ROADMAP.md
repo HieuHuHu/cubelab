@@ -8,6 +8,7 @@ CubeLab has shipped its first desktop MVP. Prioritize complete daily-practice wo
 | --- | --- |
 | Production MVP | 3×3 timer, sessions, local history, random-state scrambles, and CFOP reference. |
 | Local workspace | Shared preferences and themes, compatible storage, versioned JSON import/export, and solve CSV. |
+| Cross-tab saves | Exclusive writes, concurrent solve additions, conflict recovery, and compatible backups. |
 | Everyday timing | Optional inspection, confirmed session management, and session metrics through ao100. |
 | Practice review | Dashboard, trends, filtered Statistics, personal records, and session summaries. |
 | CFOP learning | Cross guide, individual case mastery, and a trainer for random, selected, and favorite cases. |
@@ -20,7 +21,7 @@ CubeLab has shipped its first desktop MVP. Prioritize complete daily-practice wo
 | Priority | Milestone | Scope |
 | --- | --- | --- |
 | P0 | Release FTO support | Smoke-test FTO timing and learning and opt-in Clock on the production origin with a disposable backup fixture. |
-| P1 | Cover practice regressions | Add repeatable checks for session operations, backup imports, timer transitions, and average boundaries. |
+| P1 | Cover practice regressions | Extend existing timer math and concurrency tests with session operations, backup import and timer transition checks. |
 | P1 | Expand advanced 3×3 | Establish independent fixtures for Winter Variation, VLS, ZBLL, and EOLine before publication. |
 | P1 | Expand reduction case coverage | Build on the verified wing-parity drills and the Yau/Yau5 guides with center, pairing, last-edge, and parity variants. |
 | P2 | Expand other puzzle collections | Stage Pyraminx and Skewb, then Megaminx and Square-1, then FTO. Use the [coverage report](ALGORITHM-COVERAGE.md) to track gaps and verification. |

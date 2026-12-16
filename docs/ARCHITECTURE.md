@@ -9,6 +9,7 @@ CubeLab is a static React 19 and TypeScript single-page app, built with Vite and
 | `src/App.tsx`, `src/components/layout/` | Route shell, sidebar, workspace provider, and library views. |
 | `src/data/puzzles.ts` | Typed event, player configuration, capabilities, method registry, and event status. |
 | `src/data/workspace.ts` | Versioned workspace schema, legacy migration, and JSON backup validation and merge. |
+| `src/data/workspaceSave.ts` | Exclusive snapshot writes and reconciliation of concurrent solve additions. |
 | `src/data/solveCsv.ts` | Solve CSV serialization and validation. |
 | `src/components/timer/` | Space controls, inspection and session actions, solve math, and the scramble worker and preview. |
 | `src/components/statistics/`, `src/components/dashboard/` | Recorded-activity summaries and shared Recharts visualizations. |
@@ -19,6 +20,8 @@ CubeLab is a static React 19 and TypeScript single-page app, built with Vite and
 ## Workspace and backup
 
 - `cubelab:workspace-v2` stores one versioned snapshot containing puzzle-tagged sessions, the active session, last sessions by puzzle, favorites, learning status, and settings. A solve inherits its puzzle from its session. The JSON backup uses the same schema. Each write persists the snapshot in one storage operation. Failed imports leave the active workspace intact.
+- `WorkspaceProvider` queues edits within a tab. Every writer, including JSON and CSV imports, compares the original v2 bytes to localStorage and writes inside the same exclusive Web Lock. The view stays stable during timing. A new attempt can join a changed snapshot only if the session ID, name, puzzle and previous history still match, allowing added solves at the front. No other stale edit is replayed. Imports wait for durable success.
+- On conflict or failure, saving pauses. The tab keeps an exportable copy, with a best-effort sessionStorage draft across reloads. Download the copy before confirming reload of the saved workspace. Review deleted history before merging. A rejected import leaves the selected file available in Settings until reload.
 - The v1 workspace and v1 backups migrate every session to 3×3 without changing session IDs or solves. The legacy `cubelab:timer-sessions`, `cubelab:solve-history`, `cubelab:algorithm-favorites`, and `cubelab:timer-space-hold-ms` are read when the new snapshot is unavailable. The first workspace write saves the new shape. The raw legacy keys remain in place.
 - Sessions use numeric IDs and a newest-first solve list. Each solve retains the raw duration in milliseconds, scramble, recording time, and OK/+2/DNF penalty. Expired inspections also set `inspectionExpired` and use a raw duration of zero, since the solve never started.
 - Merge matches sessions by ID and name first, then pairs remaining sessions by name within the same puzzle. Duplicate solves match by recording time, raw duration, and scramble. Local penalties, learning states, active/default session, and preferences win conflicts. Favorites are combined. Replace restores the validated snapshot and retains existing Clock sessions and solves. Local Clock solve penalties win duplicate conflicts.
@@ -45,4 +48,4 @@ Visibility is independent of event status. Clock remains a registered puzzle and
 
 ## Boundaries
 
-Storage is browser-local and synchronous. Concurrent tabs can overwrite one another’s snapshots. The app has no accounts or backend. Interactive 3D Details depends on browser graphics support. The build retains the existing cubing.js 3D chunk-size warning.
+Storage is browser-local. Safe writes require Web Locks on HTTPS or localhost in all participating tabs. An older client or direct storage edits bypass this coordination. Without Web Locks, edits stay in the tab for export. If session storage is full or blocked, unsaved edits are memory-only. The app has no accounts or backend. Interactive 3D Details depends on browser graphics support. The build retains the existing cubing.js 3D chunk-size warning.

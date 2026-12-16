@@ -17,6 +17,8 @@ With inspection off, hold **Space** until the timer turns green, release to star
 
 Select a puzzle in Timer to switch to its last-used session. History from before puzzle-tagged sessions loads as 3×3. Existing Clock sessions retain their puzzle and history. Solves and preferences live in this browser and site origin. Export a JSON backup before switching browsers or clearing site data. Merge preserves local settings and conflicting records. Replace restores the settings and data in the selected backup and retains existing Clock practice data.
 
+When several tabs are open, CubeLab saves under a Web Lock on HTTPS or localhost. Compatible solve additions are combined. If a tab cannot save safely, download its unsaved copy before reloading the saved workspace. Review the copy before merging solves in Settings, since it may contain previously deleted history. Reapply settings or destructive changes only after reviewing the saved data.
+
 ## Local development
 
 Use Node.js 24 and npm.
@@ -30,7 +32,7 @@ Open the URL shown by Vite. CubeLab opens Algorithms. Use the sidebar to switch 
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Run the timer math regression tests with Node.js. |
+| `npm test` | Run the timer math and workspace regression tests with Node.js. |
 | `npm run lint` | Run ESLint. |
 | `npm run validate:algorithms` | Audit algorithm data and verify cases with model assertions. |
 | `npm run build` | Check TypeScript and write the static site to `dist/`. |
