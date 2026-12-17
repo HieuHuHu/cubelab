@@ -1,5 +1,7 @@
-import { X } from 'lucide-react'
+import { Download, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { download } from '../../data/download'
+import { solveCsv } from '../../data/solveCsv'
 import { averageOf, formatTime, solveTime, summarizeSolves, type Session } from '../timer/solveSessions'
 import MetricStrip from './MetricStrip'
 
@@ -47,16 +49,22 @@ export default function SessionReview({ session, onClose }: { session: Session; 
       </header>
       <MetricStrip label="Session review in selected range" metrics={metrics} />
       <div className="space-y-3 p-4 text-sm">
-        <label className="flex flex-wrap items-center gap-2">Attempt
-          <select name="attempt" className="ui-field min-w-0 max-w-full font-data tabular-nums" value={index}
-            onChange={event => setIndex(Number(event.target.value))}>
-            {solves.map((item, position) => (
-              <option key={position} value={position}>
-                #{solves.length - position} · {formatTime(solveTime(item))}{item.penalty === '+2' && '+'}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex flex-wrap items-center gap-2">Attempt
+            <select name="attempt" className="ui-field min-w-0 max-w-full font-data tabular-nums" value={index}
+              onChange={event => setIndex(Number(event.target.value))}>
+              {solves.map((item, position) => (
+                <option key={position} value={position}>
+                  #{solves.length - position} · {formatTime(solveTime(item))}{item.penalty === '+2' && '+'}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="ui-button" onClick={() => {
+            const csv = solveCsv({ sessions: [{ ...session, solves }] })
+            download(`cubelab-${session.puzzle}-session-${session.id}.csv`, csv, 'text/csv;charset=utf-8')
+          }}><Download size={15} aria-hidden="true" /> Export reviewed solves</button>
+        </div>
         <div aria-live="polite" className="space-y-3">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-cube-muted tabular-nums">
             <time dateTime={new Date(solve.recordedAt).toISOString()}>{recorded.format(solve.recordedAt)}</time>

@@ -1,5 +1,10 @@
 # Progress
 
+**2026-12-17** · Added CSV export to session review.
+
+- Export reviewed solves downloads the active session and date range using the existing CubeLab CSV format. Settings still exports all solve history.
+- Local tests passed (27/27), along with lint, build and validation of 374 algorithm cases. The 504 kB 3D warning remains. Disposable Chrome verified keyboard download at 360 px, date and session boundaries, raw and adjusted +2 time, inspection DNF, and reimport without duplicates. Next, add repeatable stage checks for the existing FTO drills.
+
 **2026-12-17** · Made inspection transitions explicit and tested session operations.
 
 - Timer advances one attempt through idle, inspection and running. Expiry checks the monotonic deadline and the inspection it belongs to, so an old timeout cannot finish another attempt. Raw elapsed time remains separate from the inspection penalty.

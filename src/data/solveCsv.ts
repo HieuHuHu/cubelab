@@ -9,7 +9,7 @@ function cell(value: string) {
   return '"' + escaped.replaceAll('"', '""') + '"'
 }
 
-export function solveCsv({ sessions }: TimerData) {
+export function solveCsv({ sessions }: Pick<TimerData, 'sessions'>) {
   return [
     [...columns, 'Session ID'].join(','),
     ...sessions.flatMap(({ id, name, puzzle, solves }) => solves.map(solve =>
