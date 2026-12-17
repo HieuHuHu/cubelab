@@ -35,10 +35,13 @@ Open the URL shown by Vite. CubeLab opens Algorithms. Use the sidebar to switch 
 | Command | Purpose |
 | --- | --- |
 | `npm test` | Run the timer math, workspace and training regression tests with Node.js. |
+| `npm run test:browser` | Run the browser smoke tests on the production build in disposable contexts. |
 | `npm run lint` | Run ESLint. |
 | `npm run validate:algorithms` | Audit algorithm data and verify cases with model assertions. |
 | `npm run build` | Check TypeScript and write the static site to `dist/`. |
 | `npm run preview` | Serve the built site for local verification. |
+
+For the browser suite, run `npx playwright-core install chromium`, then `npm run build` and `npm run test:browser`. Set `CUBELAB_BROWSER_CHANNEL=chrome` to use an installed Chrome instead of downloading Chromium. The suite serves the build on a loopback port and starts each test with isolated browser storage.
 
 ## Project documentation
 

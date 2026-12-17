@@ -1,5 +1,11 @@
 # Progress
 
+**2026-12-17** · Added a repeatable browser smoke suite.
+
+- CI now installs Chromium and runs four smoke tests against the built site with disposable browser storage. They cover keyboard inspection and confirmed session operations, queued two-tab solves and draft recovery, date-filtered CSV round-trip at 360 px, and FTO and opt-in Clock scrambles and history.
+- On Node 24.16.0, a clean offline install passed, followed by 29 Node tests, lint, build, the 374-case audit, four FTO stage checks and all four browser smoke tests using installed Chrome. ESLint deprecation and the 504 kB 3D chunk warning remain.
+- Next, recheck the worker on production after release and continue building independently sourced algorithm fixtures.
+
 **2026-12-17** · Linked recent practice to the recorded attempt.
 
 - Dashboard times open the correct puzzle, session and attempt in Statistics. The selection stays in same-tab history across reload. Opening a review URL directly starts with the latest eligible attempt.
