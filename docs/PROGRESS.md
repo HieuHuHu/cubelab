@@ -1,5 +1,68 @@
 # Progress
 
+**2026-12-17** · Added a repeatable browser smoke suite.
+
+- CI now installs Chromium and runs four smoke tests against the built site with disposable browser storage. They cover keyboard inspection and confirmed session operations, queued two-tab solves and draft recovery, date-filtered CSV round-trip at 360 px, and FTO and opt-in Clock scrambles and history.
+- On Node 24.16.0, a clean offline install passed, followed by 29 Node tests, lint, build, the 374-case audit, four FTO stage checks and all four browser smoke tests using installed Chrome. ESLint deprecation and the 504 kB 3D chunk warning remain.
+- Next, recheck the worker on production after release and continue building independently sourced algorithm fixtures.
+
+**2026-12-17** · Linked recent practice to the recorded attempt.
+
+- Dashboard times open the correct puzzle, session and attempt in Statistics. The selection stays in same-tab history across reload. Opening a review URL directly starts with the latest eligible attempt.
+- Local tests passed (29/29), along with lint, the production build, validation of 374 algorithm cases and the four FTO stage checks. The existing 504 kB 3D warning remains. Disposable Chrome verified keyboard navigation into a +2 attempt, opening an inspection DNF, 360 px layout, reload and unchanged workspace data.
+
+**2026-12-17** · Added stage checks for all four FTO drills.
+
+- CI validation now checks protected edges, each drill's corner and center changes, and the solved outcome. All four pass. The drills stay source-listed while exact recognition holds await independent fixtures.
+- Local tests passed (27/27), along with lint, build, the 374-case audit and the new FTO checks. The existing 504 kB 3D warning remains. Next, build independently sourced fixtures for case expansion.
+
+**2026-12-17** · Added CSV export to session review.
+
+- Export reviewed solves downloads the active session and date range using the existing CubeLab CSV format. Settings still exports all solve history.
+- Local tests passed (27/27), along with lint, build and validation of 374 algorithm cases. The 504 kB 3D warning remains. Disposable Chrome verified keyboard download at 360 px, date and session boundaries, raw and adjusted +2 time, inspection DNF, and reimport without duplicates. Next, add repeatable stage checks for the existing FTO drills.
+
+**2026-12-17** · Made inspection transitions explicit and tested session operations.
+
+- Timer advances one attempt through idle, inspection and running. Expiry checks the monotonic deadline and the inspection it belongs to, so an old timeout cannot finish another attempt. Raw elapsed time remains separate from the inspection penalty.
+- Local tests passed (27/27), along with lint, build and validation of 374 algorithm cases. The existing 504 kB 3D warning remains. In disposable Chrome, verified session creation, rename, reload, reset and delete. With a controlled browser clock, checked Space hold and release, Escape cancellation, +2, and one automatic DNF at inspection expiry. Next, add CSV export from session review.
+
+**2026-12-17** · Made repeated backup merges safe when session IDs collide.
+
+- Reserve incoming session IDs before remapping collisions so merging the same backup twice keeps same-name sessions separate. Added seven regression tests for JSON migration and validation, merge and replacement, legacy reads, and CSV compatibility.
+- Local tests passed (24/24), along with lint, build and validation of 374 algorithm cases. Vite retained the 504 kB 3D chunk warning. In disposable Chrome, merged the same two-session FTO backup twice through Settings and confirmed each session's ID, solve and penalty survived reload. Next, cover timer and session transitions.
+
+**2026-12-17** · Reduced the initial route payload and fixed recursive scramble workers.
+
+- Timer and its CSS now load on navigation. Compared with the preceding milestone on the same lockfile, Vite's entry JS fell from 323.25 kB to 308.83 kB minified (92.30 kB to 88.26 kB gzip). Initial CSS fell from 33.41 kB to 29.22 kB. The 14.63 kB Timer chunk and 4.19 kB stylesheet load separately. The Recharts and 3D chunks remain at 403.48 kB and 504.00 kB.
+- The scramble worker ignores cubing.js internal messages. In local headless Chrome, the first 500 ms after a scramble showed 29 workers and 246 errors before the fix, and 3 workers and zero errors after it. Verified Space hold and release, saved history, new scrambles, a working 2D preview, 3D playback changing the cube state, all three Statistics charts, and the Dashboard trend.
+- The local production build passed disposable FTO and Clock checks. The [live production site](https://cubelab-lowkey.vercel.app) at `81fdb78` also completed the FTO guides, training, scramble, solve and +2 statistics checks, plus Clock opt-in, preview, statistics and archive preservation. The live smoke test reported `unsupported event: undefined`, so the production error check failed.
+- Final local verification passed on Node 24.16.0. `npm ci --offline --no-audit` installed 267 packages after the online registry audit stalled. All 17 tests, lint, the production build and validation of all 374 cases passed. The install reported the existing ESLint deprecation, and Vite reported the existing 504 kB 3D chunk warning.
+
+**2026-12-16** · Connected case practice and session review.
+
+- Algorithms and Learning now open a case directly in Trainer. The return link restores the collection, search, favorites, mastery filter and page. Needs Review uses the existing Learning status alongside Not Learned, Favorites and Selected Cases.
+- Open Review session from Timer history or Review in the Statistics summary. The review respects date and session filters, shows eligible current averages through ao100 and lets users inspect each attempt, penalty, raw time and scramble.
+- Local tests passed (17/17), including pool and navigation checks. Lint and production build passed with the existing 3D warning. Disposable Chrome checks covered CFOP page two, filtered Ortega and CFOP practice, reveal by keyboard, empty pools, refresh, Timer to review, short and 100-attempt sessions, +2, DNF, inspection expiry, Escape, date filtering and 360 px layouts. Next, measure worker activity and route payloads.
+
+**2026-12-16** · Protected workspace writes across tabs.
+
+- Reproduced data loss on the baseline. Changing precision in a stale Settings tab erased a just-saved solve. All writers now share one Web Lock and check the original snapshot. Concurrent additions to unchanged session history survive. Other conflicts pause saving, with a downloadable copy and confirmed reload. Failed imports leave the active data intact.
+- Local tests passed (15/15), including four new persistence checks. Lint and the production build passed with the existing 504 kB warning. In disposable Chrome tabs, held the lock until two real solve saves queued, then verified both survived. Checked stale settings, reset, merge and replace, a reset during timing, draft download, refresh, confirmed recovery by JSON merge, v1 loading, v2 replacement and reload, and unavailable Web Locks.
+- Preview tests used a worker message guard after discovering recursive scramble workers in the baseline build. Measure it separately in the performance milestone. Next, improve case practice and session review.
+
+**2026-12-16** · Verification baseline for workspace and practice improvements.
+
+- Reused the Node 24 workflow and timer tests from [draft PR #1](https://github.com/HieuHuHu/cubelab/pull/1) at `b2c24d6`. They are on GitHub and have not yet merged into `main`.
+- Local checks passed on Node 24.16.0. All 11 tests passed, ESLint and the production build succeeded, and the validator passed 374/374 cases. Minified entry JS was 360.99 kB (105.29 kB gzip), PracticeChart 403.48 kB and cubing.js 3D 504.00 kB. Only the 3D chunk triggered Vite's size warning.
+- Next, reproduce and prevent stale writes from another tab.
+
+**2026-12-13** · Added a CI workflow and timer math regression tests.
+
+- **CI.** Pull requests targeting `main` and pushes to `main` run `npm ci`, `npm test`, lint, the production build, and algorithm validation on Ubuntu with Node 24, npm caching, and read-only repository contents permissions.
+- **Tests.** Eleven Node tests exercise production timer math, including +2 before trimming, DNF thresholds, incomplete averages, ao5/ao12/ao50/ao100, and rolling best ao5. Timer calculations and the dependency lockfile are unchanged.
+- **Local verification.** All five commands passed on Node 24.16.0 and npm 11.13.0. Algorithm validation audited 374 cases. Vite retained the 504 kB cubing.js 3D bundle warning. The clean install reported deprecated ESLint 9.39.5 and 8 audit findings (7 moderate and 1 critical).
+- **GitHub Actions.** The [first run on draft PR #1](https://github.com/HieuHuHu/cubelab/actions/runs/49114557423) passed all five commands on the hosted Ubuntu runner.
+
 **2026-12-12** · Completed the 2×2 last-layer sets and independent CFOP audit. Expanded Roux and ZZ practice.
 
 - **2×2.** CLL (42), EG-1 (43), and EG-2 (43) cover all top corner patterns for their method. Validation checks source holds, twists, bottom bar counts, and complete solves. Existing Sune and shared Ortega IDs are preserved.
@@ -47,17 +110,13 @@
 | Dashboard | Total solves, timed practice duration, records, recent activity, a trend, and shortcuts. | Chrome displayed actual preview solves, including an inspection DNF, and the Statistics shortcut. |
 | Learning and Trainer | Cross progress, per-case mastery and category counts, random and selected practice, favorite pools, and diagram-first reveal. | Chrome verified Cross, F2L selection, favorite practice, diagram before notation, keyboard reveal, and saved mastery. |
 
-## Lint and production build
-
-Both `npm run lint` and `npm run build` passed for the FTO and Clock update. Vite retains the existing cubing.js 3D warning at about 504 kB minified. The shared Recharts chunk is about 403 kB minified and loads from Dashboard and Statistics.
-
 ## Remaining limits
 
-- Local storage is scoped to one browser and origin. Concurrent tabs can still overwrite snapshots.
+- Cross-tab protection requires updated clients with Web Locks on HTTPS or localhost. Older tabs can bypass the lock. Drafts are memory-only when session storage is unavailable.
 - Cross and Clock use guide-based practice with Timer scrambles. The FTO library covers four starter drills. Its diagrams show representative states obtained by reversing the sourced solutions from solved.
 - The browser test supplied a disposable File to the real import input, captured the generated download Blobs, and exercised both confirmation outcomes. The native file chooser and OS-level save prompt were outside this test.
-- Interactive 3D Details depends on browser graphics support. There is no checked-in automated test suite or CI workflow.
+- Interactive 3D Details depends on browser graphics support. Automated checks cover timer math, save conflicts, practice pools, route helpers and algorithm data. Browser workflows were exercised with disposable Chrome profiles.
 
 ## Recommended next task
 
-Establish independent starting-pattern fixtures for Winter Variation and ZBLL before importing their full sets. The [coverage report](ALGORITHM-COVERAGE.md) lists source candidates and the queued puzzle phases.
+Review the feature PR, then rerun the FTO and Clock smoke check when production includes the worker fix. Review dependency audit findings separately.

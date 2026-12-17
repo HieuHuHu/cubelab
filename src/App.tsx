@@ -7,16 +7,18 @@ import AlgorithmFilters, {
 } from './components/algorithms/AlgorithmFilters'
 import AlgorithmSearch from './components/algorithms/AlgorithmSearch'
 import CasePages from './components/algorithms/CasePages'
+import { caseFilters, drillUrl } from './components/algorithms/caseNavigation'
+import { caseCategories } from './components/learning/learningOptions'
 import { defaultPuzzle, isPuzzleAvailable, puzzles } from './data/puzzles'
 import ReferenceSelectors from './components/algorithms/ReferenceSelectors'
 import CrossLearningGuide from './components/algorithms/CrossLearningGuide'
 import { useWorkspace } from './data/workspaceContext'
-import WorkspaceProvider from './components/layout/WorkspaceProvider'
+import WorkspaceProvider, { WorkspaceWarning } from './components/layout/WorkspaceProvider'
 import Sidebar from './components/layout/Sidebar'
-import SolveTimer from './components/timer/SolveTimer'
 import { algorithms } from './data/algorithms'
 import type { AlgorithmCase } from './types/algorithm'
 
+const SolveTimer = lazy(() => import('./components/timer/SolveTimer'))
 const PuzzleReference = lazy(() => import('./components/algorithms/PuzzleReference'))
 const LearningPage = lazy(() => import('./components/learning/LearningPage'))
 const DashboardPage = lazy(() => import('./components/dashboard/DashboardPage'))
@@ -28,7 +30,6 @@ function App() {
 }
 
 function WorkspaceLayout() {
-  const { storageError } = useWorkspace()
   return (
     <div className="min-h-screen lg:flex">
       <a href="#workspace-main" onClick={(event) => {
@@ -39,7 +40,7 @@ function WorkspaceLayout() {
       </a>
       <Sidebar />
       <main id="workspace-main" tabIndex={-1} className="min-w-0 flex-1">
-        {storageError && <p role="status" className="border-b border-cube-rule px-4 py-2 text-sm text-cube-hold">Browser storage is unavailable. Export a backup to keep your changes.</p>}
+        <WorkspaceWarning />
         <Suspense fallback={<p role="status" className="workspace-page text-sm text-cube-muted">Loading…</p>}>
           <Routes>
             <Route path="/learning" element={<LearningPage />} />
@@ -66,11 +67,11 @@ function AlgorithmLibrary() {
 }
 
 function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles').PuzzleId) => void }) {
-  const [, setParams] = useSearchParams()
-  const [activeCategory, setActiveCategory] =
-    useState<AlgorithmCategoryFilter>('All')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [favoriteOnly, setFavoriteOnly] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const category = params.get('category')
+  const activeCategory = category === 'Cross' ? 'Cross' : caseCategories.find(value => value === category) ?? 'All'
+  const searchQuery = params.get('q') ?? ''
+  const favoriteOnly = params.get('favorites') === '1'
   const { workspace: { favorites: favoriteIds }, update } = useWorkspace()
   const [selectedAlgorithm, setSelectedAlgorithm] =
     useState<AlgorithmCase | null>(null)
@@ -98,11 +99,12 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
     })
   }, [activeCategory, favoriteIds, favoriteOnly, searchQuery])
 
+  function filter(changes: Record<string, string>) {
+    setParams(caseFilters(params, changes), { replace: true })
+  }
+
   function changeCategory(category: AlgorithmCategoryFilter) {
-    setActiveCategory(category)
-    if (category === 'Cross') {
-      setFavoriteOnly(false)
-    }
+    filter({ category: category === 'All' ? '' : category, ...(category === 'Cross' && { favorites: '' }) })
   }
 
   function toggleFavorite(id: string) {
@@ -115,9 +117,7 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
   }
 
   function clearFilters() {
-    setSearchQuery('')
-    setActiveCategory('All')
-    setFavoriteOnly(false)
+    filter({ q: '', category: '', favorites: '' })
   }
 
   return (
@@ -130,7 +130,7 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
           </div>
           <ReferenceSelectors puzzle="333" method="cfop" onPuzzle={onPuzzle} onMethod={method => setParams({ method }, { replace: true })} />
           <div role="search" className="w-full sm:max-w-xs">
-            <AlgorithmSearch value={searchQuery} onChange={setSearchQuery} />
+            <AlgorithmSearch value={searchQuery} onChange={q => filter({ q })} />
           </div>
         </header>
 
@@ -139,8 +139,8 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
             activeCategory={activeCategory}
             onCategoryChange={changeCategory}
             favoriteOnly={favoriteOnly}
-            onFavoriteOnlyChange={setFavoriteOnly}
-            favoriteCount={favoriteIds.length}
+            onFavoriteOnlyChange={value => filter({ favorites: value ? '1' : '' })}
+            favoriteCount={algorithms.filter(item => favoriteIds.includes(item.id)).length}
             algorithms={algorithms}
           />
         </section>
@@ -170,6 +170,7 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
                   <AlgorithmCard<AlgorithmCase>
                     key={algorithm.id}
                     algorithm={algorithm}
+                    practiceUrl={drillUrl(params, algorithm.id, 'algorithms')}
                     favorite={favoriteIds.includes(algorithm.id)}
                     onToggleFavorite={toggleFavorite}
                     onSelect={setSelectedAlgorithm}
@@ -202,6 +203,7 @@ function CfopLibrary({ onPuzzle }: { onPuzzle: (puzzle: import('./data/puzzles')
       {selectedAlgorithm && (
         <AlgorithmDetail
           algorithm={selectedAlgorithm}
+          practiceUrl={drillUrl(params, selectedAlgorithm.id, 'algorithms')}
           onClose={() => setSelectedAlgorithm(null)}
         />
       )}

@@ -19,6 +19,7 @@ import AlgorithmDetail from './AlgorithmDetail'
 import AlgorithmSearch from './AlgorithmSearch'
 import ReferenceSelectors from './ReferenceSelectors'
 import CasePages from './CasePages'
+import { caseFilters, caseListUrl, drillUrl } from './caseNavigation'
 
 export default function PuzzleReference({ puzzle, learning }: { puzzle: PuzzleId; learning?: boolean }) {
   const [params, setParams] = useSearchParams()
@@ -40,12 +41,12 @@ function MethodReference({ puzzle, method, methodName, learning, trainer, select
   trainer?: boolean
   selectors: ReactNode
 }) {
-  const [search, setSearch] = useState('')
-  const [favoriteOnly, setFavoriteOnly] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
   const [detail, setDetail] = useState<ReferenceCase | null>(null)
   const { workspace, update } = useWorkspace()
   const [params, setParams] = useSearchParams()
+  const search = params.get('q') ?? ''
+  const favoriteOnly = params.get('favorites') === '1'
   const initialId = params.get('case')
   const sets = getAlgorithmSets(puzzle, method)
   const activeSet = sets?.find(set => set.id === params.get('set')) ??
@@ -72,18 +73,19 @@ function MethodReference({ puzzle, method, methodName, learning, trainer, select
   const scope = new URLSearchParams({ puzzle, method })
   if (activeSet) scope.set('set', activeSet.id)
   if (group) scope.set('group', group.name)
-  const learnUrl = '/learning?' + scope.toString()
+  const learnUrl = caseListUrl(params)
   const trainerUrl = learnUrl + '&view=trainer'
   const selectedCount = cases.filter(item => selected.includes(item.id)).length
   const methodIds = new Set(sets?.flatMap(set => set.groups.flatMap(item => item.caseIds)) ?? methodCases.map(({ id }) => id))
   const mastered = (ids: Iterable<string>) => [...ids].filter(id => workspace.learning[id] === 'mastered').length
 
-  function changeScope(field: 'set' | 'group' | 'mastery', value: string) {
-    const next = new URLSearchParams(params)
-    if (value) next.set(field, value)
-    else next.delete(field)
+  function changeScope(field: 'set' | 'group' | 'mastery' | 'q' | 'favorites', value: string) {
+    const next = caseFilters(params, { [field]: value })
     if (field === 'set') next.delete('group')
-    if (field !== 'mastery') next.delete('case')
+    if (field === 'set' || field === 'group') {
+      next.delete('case')
+      next.delete('from')
+    }
     setParams(next, { replace: true })
   }
 
@@ -127,7 +129,7 @@ function MethodReference({ puzzle, method, methodName, learning, trainer, select
                 {learning && selectedCount > 0 && <Link to={trainerUrl} className="ui-button">Practice Selection ({selectedCount})</Link>}
               </header>
               <div className="mb-3 flex flex-wrap items-center gap-2" role="search" aria-label="Filter cases">
-                <AlgorithmSearch value={search} onChange={setSearch} />
+                <AlgorithmSearch value={search} onChange={value => changeScope('q', value)} />
                 <label className="flex items-center gap-2 text-sm text-cube-muted">Mastery
                   <select name="mastery" className="ui-field" value={mastery} onChange={event => changeScope('mastery', event.target.value)}>
                     <option value="">Any Status</option>
@@ -135,7 +137,7 @@ function MethodReference({ puzzle, method, methodName, learning, trainer, select
                   </select>
                 </label>
                 <button type="button" className={favoriteOnly ? 'ui-button ui-primary' : 'ui-button'} aria-pressed={favoriteOnly}
-                  onClick={() => setFavoriteOnly(value => !value)}>Favorites</button>
+                  onClick={() => changeScope('favorites', favoriteOnly ? '' : '1')}>Favorites</button>
               </div>
               {visible.length ? (
                 <CasePages key={[scope, mastery, query, favoriteOnly].join(':')} cases={visible}>
@@ -150,6 +152,8 @@ function MethodReference({ puzzle, method, methodName, learning, trainer, select
                             <p className="font-data text-sm wrap-break-word" translate="no">{item.notation}</p>
                             <div className="flex flex-wrap items-center gap-3">
                               <LearningStatus id={item.id} name={item.name} />
+                              {item.verificationStatus !== 'unverified' && <Link to={drillUrl(params, item.id, 'learning')}
+                                className="text-sm text-cube-accent hover:underline" aria-label={`Practice ${item.name}`}>Practice</Link>}
                               <label className="flex min-h-9 items-center gap-2 text-sm">
                                 <input type="checkbox" name="selected-case" value={item.id} checked={selected.includes(item.id)}
                                   className="size-4 accent-cube-accent" onChange={event => {
@@ -166,6 +170,7 @@ function MethodReference({ puzzle, method, methodName, learning, trainer, select
                   ) : (
                     <div className="grid gap-px border-y border-cube-rule bg-cube-rule md:grid-cols-2">
                       {items.map(item => <AlgorithmCard key={item.id} algorithm={item} favorite={workspace.favorites.includes(item.id)}
+                        practiceUrl={drillUrl(params, item.id, 'algorithms')}
                         onSelect={setDetail} onToggleFavorite={toggleFavorite} />)}
                     </div>
                   )}
@@ -175,7 +180,7 @@ function MethodReference({ puzzle, method, methodName, learning, trainer, select
           )}
         </>
       )}
-      {detail && <AlgorithmDetail algorithm={detail} practiceUrl={trainerUrl + '&case=' + encodeURIComponent(detail.id)} onClose={() => setDetail(null)} />}
+      {detail && <AlgorithmDetail algorithm={detail} practiceUrl={drillUrl(params, detail.id, 'algorithms')} onClose={() => setDetail(null)} />}
     </div>
   )
 }

@@ -7,7 +7,7 @@ import type { ReferenceCase } from '../../types/algorithm'
 type AlgorithmDetailProps = {
   algorithm: ReferenceCase
   onClose: () => void
-  practiceUrl?: string
+  practiceUrl: string
 }
 
 function AlgorithmDetail({ algorithm, onClose, practiceUrl }: AlgorithmDetailProps) {
@@ -106,7 +106,7 @@ function AlgorithmDetail({ algorithm, onClose, practiceUrl }: AlgorithmDetailPro
             {algorithm.verificationStatus === 'model-verified' ? 'Model verified' :
               algorithm.verificationStatus === 'source-verified' ? 'Listed by the reference source' : 'Unverified algorithm'}
           </span>
-          <Link to={practiceUrl ?? `/learning?view=trainer&case=${encodeURIComponent(algorithm.id)}${'puzzle' in algorithm ? `&puzzle=${algorithm.puzzle}&method=${algorithm.method}` : ''}`} className="ui-button text-xs">Practice This Case</Link>
+          {algorithm.verificationStatus !== 'unverified' && <Link to={practiceUrl} className="ui-button text-xs">Practice This Case</Link>}
           <a href={algorithm.sourceUrl} target="_blank" rel="noreferrer" className="ui-button text-xs hover:bg-cube-hover">
             {algorithm.attribution ? `Source: ${algorithm.attribution}` : 'Source Reference'}
             <ExternalLink size={14} aria-hidden="true" />

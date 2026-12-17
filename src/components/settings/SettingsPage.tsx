@@ -4,15 +4,7 @@ import { parseSolveCsv, solveCsv } from '../../data/solveCsv'
 import type { TimerData } from '../timer/solveSessions'
 import { isPuzzleAvailable, puzzles } from '../../data/puzzles'
 import { useWorkspace } from '../../data/workspaceContext'
-
-function download(name: string, content: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  link.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
+import { download } from '../../data/download'
 
 type ImportFile = { kind: 'json'; workspace: Workspace } | { kind: 'csv'; timer: TimerData }
 
@@ -52,7 +44,7 @@ export default function SettingsPage() {
     }
   }
 
-  function importBackup(mode: 'merge' | 'replace') {
+  async function importBackup(mode: 'merge' | 'replace') {
     if (!backup || (mode === 'replace' && backup.kind === 'csv')) return
     const question = backup.kind === 'csv'
       ? 'Merge these solves into your workspace? Local settings and conflicting solves are kept.'
@@ -60,13 +52,15 @@ export default function SettingsPage() {
         ? 'Merge these sessions, solves, favorites, and learning progress into your workspace? Local settings and conflicting records are kept.'
         : 'Restore sessions, solves, favorites, learning progress, and settings from this backup? Existing Clock sessions and solves are retained. Export first to keep a copy of your workspace.'
     if (!window.confirm(question)) return
-    const saved = update(current => {
+    setLoading(true)
+    const saved = await update(current => {
       if (backup.kind === 'csv') return mergeBackup(current, { timer: backup.timer, favorites: [], learning: {} })
       return mode === 'merge' ? mergeBackup(current, backup.workspace) : replaceBackup(current, backup.workspace)
-    }, true)
+    }, 'import')
+    setLoading(false)
     setMessage(saved
       ? (backup.kind === 'csv' ? 'CSV solves merged.' : mode === 'merge' ? 'Backup merged.' : 'Workspace restored from backup.')
-      : 'Could not save the backup. Free browser storage or enable site storage, then try again.')
+      : 'Import was not applied. Keep the original file, reload the saved workspace and review it before trying again.')
     if (saved) setBackup(null)
   }
 
@@ -125,7 +119,7 @@ export default function SettingsPage() {
             <input type="file" name="backup" accept=".json,.csv,application/json,text/csv" disabled={loading} onChange={readFile} className="ui-field w-full max-w-sm py-1.5 file:mr-2" />
           </label>
           <p role="status" className="text-cube-muted">{loading ? 'Validating backup…' : message}</p>
-          {backup && <div className="flex flex-wrap gap-2">
+          {backup && !loading && <div className="flex flex-wrap gap-2">
             <button type="button" className="ui-button ui-primary" onClick={() => importBackup('merge')}>{backup.kind === 'json' ? 'Merge Backup' : 'Merge Solves'}</button>
             {backup.kind === 'json' && <button type="button" className="ui-button" onClick={() => importBackup('replace')}>Replace Workspace</button>}
           </div>}

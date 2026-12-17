@@ -1,1 +1,1 @@
-export { algorithmCounts, algorithms } from './algorithms/index'
+export { algorithmCounts, algorithms } from './algorithms/index.ts'

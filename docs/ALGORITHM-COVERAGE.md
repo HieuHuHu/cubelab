@@ -40,7 +40,7 @@ Counts refer to cases. Rows that share canonical IDs overlap. The source-reviewe
 | Skewb | Beginner and Sarah’s Method | Partial starter sets | 2 | 0 | 2 | Separate intermediate and advanced case collections. |
 | Megaminx | Basic Last Layer | Partial starter set | 3 | 0 | 3 | Beginner and S2L guidance and full orientation/permutation families. |
 | Square-1 | Beginner | Partial starter set | 4 | 0 | 4 | Physical slices pass. Verify recognition, shape transitions, CSP, EO, CO, EP, CP, and parity outcomes. |
-| FTO | Beginner and Bencisco | Partial starter sets | 4 | 0 | 4 awaiting reusable start-state checks | Integrate start-state recognition checks for triples, centers, and last-layer drills. |
+| FTO | Beginner and Bencisco | Partial starter sets | 4 | 0 | 4 pass stage checks | Verify exact starting holds and stage recognition independently before promotion or expansion. |
 | Clock | Beginner | Legacy guide | 0 | 0 | 0 | Guide and saved practice remain available with legacy puzzles enabled. |
 
 The Ortega starting diagrams use the HCubist sticker patterns and the five published PBL bar configurations. Four-Look recognition is checked against orientation patterns and permutations described by [CubeSkills](https://www.cubeskills.com/tutorials/4-look-last-layer) and [Speedcubing.org](https://speedcubing.org/pages/4-look-last-layer-tutorial). Its choices reuse the existing CFOP cases. Reduction parity checks use the two wing positions on the targeted edge of each size and validate color-equivalent centers. The existing per-case links identify the published sequences.
@@ -58,6 +58,10 @@ CFOP recognition uses a compact reference key for each of the 119 published setu
 CMLL and COLL compare their case coverage against all 42 unsolved corner classes and verify the solved-block or oriented-cross prerequisites. LSE checks the named edge-orientation layouts or edge permutations and the resulting edge stage. The setup and one variant for each new drill are anchored in [Cube Trainer's CMLL and LSE data](https://github.com/cellonty/cube-trainer/blob/81272971cc1e212a32645badf3292ea7153d8746/lib/data/alg_data.dart#L1223) or [its COLL data](https://github.com/cellonty/cube-trainer/blob/81272971cc1e212a32645badf3292ea7153d8746/lib/data/alg_data.dart#L829).
 
 The [MIT Winter Variation package](https://jsr.io/@moishy/algsets/doc/wv) derives recognition from its primary algorithms. That leaves the independent starting-pattern gate unresolved. VLS sources use different coverage conventions, with [HCubist listing 189](https://hcubist.com/learn/algorithms/zbll/) and [Cubemuch listing 432](https://cubemuch.com/en/algs/3x3/). ZBTrain is a candidate for the [472 non-PLL ZBLL cases](https://github.com/loltreeman/ZBTrain), but its case identities and starting alignments still need to be checked against an independent fixture. These advanced sets remain pending, along with EOLine drills and the later puzzle phases.
+
+## FTO stage evidence
+
+The validator now checks that each published FTO drill preserves the edges and returns its displayed state to solved. The beginner center cycle moves exactly three center pieces while leaving corners solved. The two triple drills move three corners and inner centers. Double Flip keeps corners in place, flips two, and moves four center pieces. The center cycle and left-side insertion are also recorded in the independent written beginner reference. The drill renders still use reversed solutions, so exact case holds and recognition remain open. [Speedcubing.org beginner guide](https://speedcubing.org/pages/how-to-solve-an-fto) · [Chris Choi's Bencisco guide](https://www.youtube.com/watch?v=6JT2tU00ccs)
 
 ## Reference inventory
 

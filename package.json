@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --test",
+    "test:browser": "node --test scripts/browser-smoke.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "validate:algorithms": "node scripts/validate-algorithms.mjs",
@@ -31,6 +33,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
+    "playwright-core": "1.66.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.36.0",
     "vite": "^8.3.6"

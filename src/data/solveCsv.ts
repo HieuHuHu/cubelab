@@ -1,5 +1,5 @@
-import { nextSessionId, solveTime, type Penalty, type Session, type TimerData } from '../components/timer/solveSessions'
-import { isPuzzleId, puzzleIds, puzzles, type PuzzleId } from './puzzles'
+import { nextSessionId, solveTime, type Penalty, type Session, type TimerData } from '../components/timer/solveSessions.ts'
+import { isPuzzleId, puzzleIds, puzzles, type PuzzleId } from './puzzles.ts'
 
 const columns = ['Puzzle', 'Session', 'Recorded at', 'Raw milliseconds', 'Penalty', 'Adjusted milliseconds', 'Scramble']
 const formula = /^'*(?:\s*[=+@-]|[\t\r\n])/
@@ -9,7 +9,7 @@ function cell(value: string) {
   return '"' + escaped.replaceAll('"', '""') + '"'
 }
 
-export function solveCsv({ sessions }: TimerData) {
+export function solveCsv({ sessions }: Pick<TimerData, 'sessions'>) {
   return [
     [...columns, 'Session ID'].join(','),
     ...sessions.flatMap(({ id, name, puzzle, solves }) => solves.map(solve =>

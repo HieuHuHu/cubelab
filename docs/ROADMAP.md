@@ -8,8 +8,11 @@ CubeLab has shipped its first desktop MVP. Prioritize complete daily-practice wo
 | --- | --- |
 | Production MVP | 3×3 timer, sessions, local history, random-state scrambles, and CFOP reference. |
 | Local workspace | Shared preferences and themes, compatible storage, versioned JSON import/export, and solve CSV. |
+| Cross-tab saves | Exclusive writes, concurrent solve additions, conflict recovery, and compatible backups. |
 | Everyday timing | Optional inspection, confirmed session management, and session metrics through ao100. |
 | Practice review | Dashboard, trends, filtered Statistics, personal records, and session summaries. |
+| Daily drills and review | Case-to-trainer links with filter return, scoped mastery and favorite pools, individual attempt review from Timer, Dashboard and Statistics, and filtered CSV export. |
+| Browser regression coverage | CI checks keyboard timing, confirmed session operations, two-tab saves and recovery, filtered CSV and FTO and Clock practice. |
 | CFOP learning | Cross guide, individual case mastery, and a trainer for random, selected, and favorite cases. |
 | Multi-puzzle workspace | Puzzle timers with matching previews and isolated sessions, per-puzzle records, sourced starter cases, method guides, and version 2 backups. |
 | FTO and Clock archive | FTO timer, native preview, Beginner and Bencisco learning, four sourced drills, opt-in Clock, event status, and solve CSV import. |
@@ -19,8 +22,7 @@ CubeLab has shipped its first desktop MVP. Prioritize complete daily-practice wo
 
 | Priority | Milestone | Scope |
 | --- | --- | --- |
-| P0 | Release FTO support | Smoke-test FTO timing and learning and opt-in Clock on the production origin with a disposable backup fixture. |
-| P1 | Cover practice regressions | Add repeatable checks for session operations, backup imports, timer transitions, and average boundaries. |
+| P0 | Recheck the scramble worker after release | Repeat the disposable FTO and opt-in Clock smoke test on production. Verify that the worker count stays bounded and the undefined event error is gone. |
 | P1 | Expand advanced 3×3 | Establish independent fixtures for Winter Variation, VLS, ZBLL, and EOLine before publication. |
 | P1 | Expand reduction case coverage | Build on the verified wing-parity drills and the Yau/Yau5 guides with center, pairing, last-edge, and parity variants. |
 | P2 | Expand other puzzle collections | Stage Pyraminx and Skewb, then Megaminx and Square-1, then FTO. Use the [coverage report](ALGORITHM-COVERAGE.md) to track gaps and verification. |

@@ -8,6 +8,7 @@ import { formatTime, selectPuzzle, solveTime } from '../timer/solveSessions'
 import MetricStrip from '../statistics/MetricStrip'
 import PracticeChart from '../statistics/PracticeChart'
 import { practiceStats } from '../statistics/practiceStats'
+import { sessionReviewUrl } from '../statistics/sessionReviewLink'
 
 const activityDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -68,7 +69,11 @@ export default function DashboardPage() {
             <ul className="divide-y divide-cube-rule border-y border-cube-rule">
               {activity.map(({ key, session, solve }) => (
                 <li key={key} className="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 py-2.5 text-sm">
-                  <span className="font-data tabular-nums">{formatTime(solveTime(solve))}{solve.penalty === '+2' ? '+' : ''}</span>
+                  <Link to={sessionReviewUrl(session)} state={solve}
+                    className="font-data text-cube-accent tabular-nums underline-offset-4 hover:underline">
+                    {formatTime(solveTime(solve))}{solve.penalty === '+2' ? '+' : ''}
+                    <span className="sr-only"> — Review {puzzles[session.puzzle].name} attempt in {session.name}</span>
+                  </Link>
                   <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                     <span className="wrap-anywhere">{puzzles[session.puzzle].name} / {session.name}</span>
                     <time className="text-xs text-cube-muted" dateTime={new Date(solve.recordedAt).toISOString()}>{activityDate.format(solve.recordedAt)}</time>

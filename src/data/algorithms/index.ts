@@ -1,8 +1,8 @@
 import type { AlgorithmCategory, AlgorithmCase } from '../../types/algorithm';
-import { f2lAlgorithms } from './f2l';
-import { ollAlgorithms } from './oll';
-import { pllAlgorithms } from './pll';
-import { cfopAlternativeAuf } from './cfopAlternatives';
+import { f2lAlgorithms } from './f2l.ts';
+import { ollAlgorithms } from './oll.ts';
+import { pllAlgorithms } from './pll.ts';
+import { cfopAlternativeAuf } from './cfopAlternatives.ts';
 
 export { f2lAlgorithms, ollAlgorithms, pllAlgorithms };
 
