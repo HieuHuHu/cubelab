@@ -1,5 +1,12 @@
 # Progress
 
+**2026-12-17** · Reduced the initial route payload and fixed recursive scramble workers.
+
+- Timer and its CSS now load on navigation. Compared with the preceding milestone on the same lockfile, Vite's entry JS fell from 323.25 kB to 308.83 kB minified (92.30 kB to 88.26 kB gzip). Initial CSS fell from 33.41 kB to 29.22 kB. The 14.63 kB Timer chunk and 4.19 kB stylesheet load separately. The Recharts and 3D chunks remain at 403.48 kB and 504.00 kB.
+- The scramble worker ignores cubing.js internal messages. In local headless Chrome, the first 500 ms after a scramble showed 29 workers and 246 errors before the fix, and 3 workers and zero errors after it. Verified Space hold and release, saved history, new scrambles, a working 2D preview, 3D playback changing the cube state, all three Statistics charts, and the Dashboard trend.
+- The local production build passed disposable FTO and Clock checks. The [live production site](https://cubelab-lowkey.vercel.app) at `81fdb78` also completed the FTO guides, training, scramble, solve and +2 statistics checks, plus Clock opt-in, preview, statistics and archive preservation. The live smoke test reported `unsupported event: undefined`, so the production error check failed.
+- Final local verification passed on Node 24.16.0. `npm ci --offline --no-audit` installed 267 packages after the online registry audit stalled. All 17 tests, lint, the production build and validation of all 374 cases passed. The install reported the existing ESLint deprecation, and Vite reported the existing 504 kB 3D chunk warning.
+
 **2026-12-16** · Connected case practice and session review.
 
 - Algorithms and Learning now open a case directly in Trainer. The return link restores the collection, search, favorites, mastery filter and page. Needs Review uses the existing Learning status alongside Not Learned, Favorites and Selected Cases.
@@ -72,17 +79,13 @@
 | Dashboard | Total solves, timed practice duration, records, recent activity, a trend, and shortcuts. | Chrome displayed actual preview solves, including an inspection DNF, and the Statistics shortcut. |
 | Learning and Trainer | Cross progress, per-case mastery and category counts, random and selected practice, favorite pools, and diagram-first reveal. | Chrome verified Cross, F2L selection, favorite practice, diagram before notation, keyboard reveal, and saved mastery. |
 
-## Lint and production build
-
-Both `npm run lint` and `npm run build` passed for the FTO and Clock update. Vite retains the existing cubing.js 3D warning at about 504 kB minified. The shared Recharts chunk is about 403 kB minified and loads from Dashboard and Statistics.
-
 ## Remaining limits
 
 - Cross-tab protection requires updated clients with Web Locks on HTTPS or localhost. Older tabs can bypass the lock. Drafts are memory-only when session storage is unavailable.
 - Cross and Clock use guide-based practice with Timer scrambles. The FTO library covers four starter drills. Its diagrams show representative states obtained by reversing the sourced solutions from solved.
 - The browser test supplied a disposable File to the real import input, captured the generated download Blobs, and exercised both confirmation outcomes. The native file chooser and OS-level save prompt were outside this test.
-- Interactive 3D Details depends on browser graphics support. Automated tests cover timer math and algorithm data. Browser workflows are still checked manually.
+- Interactive 3D Details depends on browser graphics support. Automated checks cover timer math, save conflicts, practice pools, route helpers and algorithm data. Browser workflows were exercised with disposable Chrome profiles.
 
 ## Recommended next task
 
-Review the dependency audit findings in a separate maintenance task.
+Review the feature PR, then rerun the FTO and Clock smoke check when production includes the worker fix. Review dependency audit findings separately.

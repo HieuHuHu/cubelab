@@ -15,10 +15,10 @@ import CrossLearningGuide from './components/algorithms/CrossLearningGuide'
 import { useWorkspace } from './data/workspaceContext'
 import WorkspaceProvider, { WorkspaceWarning } from './components/layout/WorkspaceProvider'
 import Sidebar from './components/layout/Sidebar'
-import SolveTimer from './components/timer/SolveTimer'
 import { algorithms } from './data/algorithms'
 import type { AlgorithmCase } from './types/algorithm'
 
+const SolveTimer = lazy(() => import('./components/timer/SolveTimer'))
 const PuzzleReference = lazy(() => import('./components/algorithms/PuzzleReference'))
 const LearningPage = lazy(() => import('./components/learning/LearningPage'))
 const DashboardPage = lazy(() => import('./components/dashboard/DashboardPage'))

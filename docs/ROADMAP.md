@@ -21,7 +21,7 @@ CubeLab has shipped its first desktop MVP. Prioritize complete daily-practice wo
 
 | Priority | Milestone | Scope |
 | --- | --- | --- |
-| P0 | Release FTO support | Smoke-test FTO timing and learning and opt-in Clock on the production origin with a disposable backup fixture. |
+| P0 | Recheck the scramble worker after release | Repeat the disposable FTO and opt-in Clock smoke test on production. Verify that the worker count stays bounded and the undefined event error is gone. |
 | P1 | Cover practice regressions | Extend existing timer math and concurrency tests with session operations, backup import and timer transition checks. |
 | P1 | Expand advanced 3×3 | Establish independent fixtures for Winter Variation, VLS, ZBLL, and EOLine before publication. |
 | P1 | Expand reduction case coverage | Build on the verified wing-parity drills and the Yau/Yau5 guides with center, pairing, last-edge, and parity variants. |

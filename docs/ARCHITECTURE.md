@@ -1,6 +1,6 @@
 # Architecture
 
-CubeLab is a static React 19 and TypeScript single-page app, built with Vite and styled with Tailwind CSS. React Router uses hash routes for Timer, Algorithms, Dashboard, Learning, Statistics, and Settings. The library remains the default route. New feature routes load on demand.
+CubeLab is a static React 19 and TypeScript single-page app, built with Vite and styled with Tailwind CSS. React Router uses hash routes for Timer, Algorithms, Dashboard, Learning, Statistics, and Settings. The library remains the default route. Timer and its stylesheet load on navigation. Dashboard and Statistics share the on-demand Recharts chunk.
 
 ## Source layout
 
@@ -44,6 +44,7 @@ Visibility is independent of event status. Clock remains a registered puzzle and
 
 ## Timing and statistics
 
+- The production worker bundle shares code with cubing.js's nested search worker. Only messages with an integer request number and string event are scramble requests. Ignoring other worker messages prevents recursive search worker creation.
 - The timer uses `performance.now()` for elapsed time and inspection. A Vite module worker requests scrambles by registered cubing.js event ID. The Timer checks the event and request number before accepting a response. Puzzle controls lock during inspection and solving. The matching 2D player loads on demand. FTO uses cubing.js 0.66.1’s built-in `fto` scramble event and puzzle model. Original CFOP diagrams retain yellow on U and white on D.
 - Single times and finite means include +2, and DNFs are excluded from single-time records, means, and distributions. Ao5 and ao12 trim one fastest and one slowest attempt. Ao50 and ao100 trim 5% from each end, rounded up. DNFs rank last, and averages with DNFs left after trimming are recorded as DNF.
 - Records, charts, and distributions select one puzzle. Best and rolling averages use consecutive attempts within each session. Dashboard activity can show solves across currently visible puzzles. Statistics filters apply before computing a window. Incomplete windows and DNF averages produce gaps in charts. Dashboard practice duration sums raw timed attempts.
