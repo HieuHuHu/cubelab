@@ -8,6 +8,7 @@ import { hasParityCheck, verifyReductionParity, verifyFourLook, verifyOrtega } f
 import { verifyAdvancedSets } from './validate-advanced-3x3.mjs'
 import { verifyCfop } from './validate-cfop.mjs'
 import { verifyLastLayerSets } from './validate-2x2-last-layer.mjs'
+import { verifyFtoDrills } from './validate-fto.mjs'
 
 const square1Cuts = [[11, 0], [5, 6], [23, 12], [17, 18]]
 
@@ -51,6 +52,8 @@ async function main() {
     const { cfopAlternativeAuf } = await vite.ssrLoadModule('/src/data/algorithms/cfopAlternatives.ts')
     verifyCfop(algorithms, await puzzles['3x3x3'].kpuzzle(), applyNotation, cfopAlternativeAuf)
     const { additionalCases } = await vite.ssrLoadModule('/src/data/algorithms/additionalCases.ts')
+    const ftoModel = await puzzles.fto.kpuzzle()
+    const checkedFto = verifyFtoDrills(additionalCases, ftoModel, applyNotation)
     const { additionalCaseIds } = await vite.ssrLoadModule('/src/data/algorithms/caseIds.ts')
     const { ortegaEntries } = await vite.ssrLoadModule('/src/data/algorithms/ortegaCases.ts')
     const { advancedSets, lastLayerSets, ortegaSets, fourLookSets, fourLookAlternativeAuf } = await vite.ssrLoadModule('/src/data/algorithms/collections.ts')
@@ -63,7 +66,7 @@ async function main() {
     assert.deepEqual(lastLayerSets.map(set => set.groups.flatMap(group => group.caseIds).length), [42, 43, 43])
     verifyLastLayerSets(lastLayerSets, new Map(cases.map(row => [row.id, row])), await puzzles['2x2x2'].kpuzzle(), applyNotation)
     const ids = new Set()
-    const models = new Map()
+    const models = new Map([['fto', ftoModel]])
     const ortegaById = new Map(ortegaEntries.map(entry => [entry.id, entry]))
     const fourLookIds = new Set(fourLookSets.flatMap(set => set.groups.flatMap(group => group.caseIds)))
     const ortegaIds = new Set(ortegaSets.flatMap(set => set.groups.flatMap(group => group.caseIds)))
@@ -121,6 +124,7 @@ async function main() {
     console.log('119 CFOP recognition states, primary solutions, and retained alternative alignments passed.')
     console.log('CLL (42), EG-1 (43), and EG-2 (43) passed start-state, exhaustive top-pattern, and full solve checks.')
     console.log(checkedParity + ' reduction parity cases passed wing, center-color, and protected-piece checks.')
+    console.log(checkedFto + ' FTO drills passed protected-piece, corner, center, and solve checks.')
     if (failures) process.exitCode = 1
   } finally {
     await vite.close()

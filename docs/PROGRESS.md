@@ -1,5 +1,10 @@
 # Progress
 
+**2026-12-17** · Added stage checks for all four FTO drills.
+
+- CI validation now checks protected edges, each drill's corner and center changes, and the solved outcome. All four pass. The drills stay source-listed while exact recognition holds await independent fixtures.
+- Local tests passed (27/27), along with lint, build, the 374-case audit and the new FTO checks. The existing 504 kB 3D warning remains. Next, build independently sourced fixtures for case expansion.
+
 **2026-12-17** · Added CSV export to session review.
 
 - Export reviewed solves downloads the active session and date range using the existing CubeLab CSV format. Settings still exports all solve history.
