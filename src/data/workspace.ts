@@ -1,7 +1,7 @@
-import { additionalCaseIds, isMethodProgressId } from './algorithms/caseIds'
-import { algorithms } from './algorithms'
-import { defaultPuzzle, isPuzzleId, type PuzzleId } from './puzzles'
-import { nextSessionId, readTimerData, type Session, type Solve, type TimerData } from '../components/timer/solveSessions'
+import { additionalCaseIds, isMethodProgressId } from './algorithms/caseIds.ts'
+import { algorithms } from './algorithms.ts'
+import { defaultPuzzle, isPuzzleId, type PuzzleId } from './puzzles.ts'
+import { nextSessionId, readTimerData, type Session, type Solve, type TimerData } from '../components/timer/solveSessions.ts'
 
 export const workspaceKey = 'cubelab:workspace-v2'
 const legacyWorkspaceKey = 'cubelab:workspace-v1'
@@ -168,6 +168,8 @@ export function mergeBackup(
   preferIncomingSolves = false,
 ): Workspace {
   const sessions = [...local.timer.sessions]
+  // An allocated ID must not take the place of a later incoming session.
+  const reserved = [...sessions, ...incoming.timer.sessions]
   const matches = incoming.timer.sessions.map(incomingSession =>
     sessions.findIndex(({ id, name, puzzle }) => puzzle === incomingSession.puzzle && id === incomingSession.id && name === incomingSession.name))
   const available = new Set(sessions.map((_, index) => index))
@@ -183,8 +185,9 @@ export function mergeBackup(
         : mergeSolves(localSession.solves, session.solves)
       sessions[match] = { ...localSession, solves }
     } else {
-      const id = sessions.some(({ id }) => id === session.id) ? nextSessionId(sessions) : session.id
+      const id = sessions.some(({ id }) => id === session.id) ? nextSessionId(reserved) : session.id
       sessions.push({ ...session, id })
+      if (id !== session.id) reserved.push({ ...session, id })
     }
   })
   return {

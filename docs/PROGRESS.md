@@ -1,5 +1,10 @@
 # Progress
 
+**2026-12-17** · Made repeated backup merges safe when session IDs collide.
+
+- Reserve incoming session IDs before remapping collisions so merging the same backup twice keeps same-name sessions separate. Added seven regression tests for JSON migration and validation, merge and replacement, legacy reads, and CSV compatibility.
+- Local tests passed (24/24), along with lint, build and validation of 374 algorithm cases. Vite retained the 504 kB 3D chunk warning. In disposable Chrome, merged the same two-session FTO backup twice through Settings and confirmed each session's ID, solve and penalty survived reload. Next, cover timer and session transitions.
+
 **2026-12-17** · Reduced the initial route payload and fixed recursive scramble workers.
 
 - Timer and its CSS now load on navigation. Compared with the preceding milestone on the same lockfile, Vite's entry JS fell from 323.25 kB to 308.83 kB minified (92.30 kB to 88.26 kB gzip). Initial CSS fell from 33.41 kB to 29.22 kB. The 14.63 kB Timer chunk and 4.19 kB stylesheet load separately. The Recharts and 3D chunks remain at 403.48 kB and 504.00 kB.

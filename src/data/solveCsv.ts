@@ -1,5 +1,5 @@
-import { nextSessionId, solveTime, type Penalty, type Session, type TimerData } from '../components/timer/solveSessions'
-import { isPuzzleId, puzzleIds, puzzles, type PuzzleId } from './puzzles'
+import { nextSessionId, solveTime, type Penalty, type Session, type TimerData } from '../components/timer/solveSessions.ts'
+import { isPuzzleId, puzzleIds, puzzles, type PuzzleId } from './puzzles.ts'
 
 const columns = ['Puzzle', 'Session', 'Recorded at', 'Raw milliseconds', 'Penalty', 'Adjusted milliseconds', 'Scramble']
 const formula = /^'*(?:\s*[=+@-]|[\t\r\n])/

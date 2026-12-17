@@ -1,5 +1,5 @@
 import type { PuzzleId } from '../puzzles'
-import { isPuzzleId, puzzles } from '../puzzles'
+import { isPuzzleId, puzzles } from '../puzzles.ts'
 
 export const additionalCaseIds = [
   '222-ortega-sune', '222-ortega-opp-opp', '222-cll-sune-1',
