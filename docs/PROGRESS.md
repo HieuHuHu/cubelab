@@ -1,5 +1,10 @@
 # Progress
 
+**2026-12-17** · Made inspection transitions explicit and tested session operations.
+
+- Timer advances one attempt through idle, inspection and running. Expiry checks the monotonic deadline and the inspection it belongs to, so an old timeout cannot finish another attempt. Raw elapsed time remains separate from the inspection penalty.
+- Local tests passed (27/27), along with lint, build and validation of 374 algorithm cases. The existing 504 kB 3D warning remains. In disposable Chrome, verified session creation, rename, reload, reset and delete. With a controlled browser clock, checked Space hold and release, Escape cancellation, +2, and one automatic DNF at inspection expiry. Next, add CSV export from session review.
+
 **2026-12-17** · Made repeated backup merges safe when session IDs collide.
 
 - Reserve incoming session IDs before remapping collisions so merging the same backup twice keeps same-name sessions separate. Added seven regression tests for JSON migration and validation, merge and replacement, legacy reads, and CSV compatibility.

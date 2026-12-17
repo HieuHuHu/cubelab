@@ -1,7 +1,8 @@
 import { Play, RotateCw, Square, Trash2 } from 'lucide-react'
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { inspectionDnfLimit, inspectionLimit, inspectionPenalty } from './inspection'
+import { inspectionDnfLimit, inspectionLimit } from './inspection'
+import { advanceAttempt, type Attempt } from './timerAttempt'
 import SessionControls from './SessionControls'
 import PuzzleSelect from '../layout/PuzzleSelect'
 import { defaultPuzzle, isPuzzleAvailable, puzzles, type PuzzleId } from '../../data/puzzles'
@@ -45,11 +46,12 @@ function SolveTimer() {
   const puzzleSessions = data.sessions.filter(item => item.puzzle === session.puzzle)
   const { holdMs, precision } = settings
   const { scramble, loading, requestScramble } = useScramble(puzzle.event)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
+  const [attempt, setAttempt] = useState<Attempt>({ phase: 'idle' })
+  const currentAttempt = useRef(attempt)
+  const startedAt = attempt.phase === 'running' ? attempt.startedAt : null
   const history = session.solves
   const running = startedAt !== null
-  const [inspectionAt, setInspectionAt] = useState<number | null>(null)
-  const [startPenalty, setStartPenalty] = useState<Penalty>('ok')
+  const inspectionAt = attempt.phase === 'inspection' ? attempt.startedAt : null
   const inspecting = inspectionAt !== null
   const busy = running || inspecting
   const beginInspection = settings.inspection && !busy
@@ -70,21 +72,6 @@ function SolveTimer() {
       })),
     ]
   }, [history, precision])
-
-  const expireInspection = useEffectEvent(() => {
-    if (inspectionAt !== null && scramble) {
-      cancelHold()
-      setInspectionAt(null)
-      finishSolve(scramble, 0, 'dnf', true)
-    }
-  })
-
-  useEffect(() => {
-    if (inspectionAt === null) return
-    const timeout = window.setTimeout(() => expireInspection(),
-      Math.max(0, Math.ceil(inspectionDnfLimit - (performance.now() - inspectionAt))))
-    return () => window.clearTimeout(timeout)
-  }, [inspectionAt])
 
   function save(nextData: TimerData, attempt?: Solve) {
     update(current => ({ ...current, timer: nextData }), attempt && { session, solve: attempt })
@@ -164,35 +151,47 @@ function SolveTimer() {
   function finishSolve(notation: string, durationMs: number, penalty: Penalty, inspectionExpired?: true) {
     const attempt = { durationMs, scramble: notation, recordedAt: Date.now(), penalty, ...(inspectionExpired && { inspectionExpired }) }
     updateSolves([attempt, ...history], attempt)
-    setStartedAt(null)
     requestScramble()
   }
 
   function cancelInspection() {
-    if (inspectionAt !== null) {
-      cancelHold()
-      setInspectionAt(null)
-    }
+    applyAction({ type: 'cancel' })
   }
 
   function toggleTimer() {
-    if (!scramble) return
-    const now = performance.now()
-    if (startedAt !== null) {
-      finishSolve(scramble, Math.round(now - startedAt), startPenalty)
-    } else if (beginInspection) {
-      setInspectionAt(now)
-    } else {
-      const penalty = inspectionAt === null ? 'ok' : inspectionPenalty(now - inspectionAt)
-      setInspectionAt(null)
-      if (penalty === 'dnf') {
-        finishSolve(scramble, 0, 'dnf', true)
-      } else {
-        setStartPenalty(penalty)
-        setStartedAt(now)
-      }
+    applyAction({ type: 'activate', inspection: settings.inspection })
+  }
+
+  function applyAction(action: Parameters<typeof advanceAttempt>[1]) {
+    if (!scramble && action.type !== 'cancel') return
+    const previous = currentAttempt.current
+    // An input can arrive before React renders the result of the expiry callback.
+    if (action.type === 'activate' && previous.phase !== attempt.phase) return
+    const result = advanceAttempt(previous, action, performance.now())
+    if (result.attempt === previous) return
+    currentAttempt.current = result.attempt
+    setAttempt(result.attempt)
+    if (action.type !== 'activate') cancelHold()
+    if (result.completion && scramble) {
+      const { durationMs, penalty, inspectionExpired } = result.completion
+      finishSolve(scramble, durationMs, penalty, inspectionExpired)
     }
   }
+
+  const expireInspection = useEffectEvent((startedAt: number) => applyAction({ type: 'expire', startedAt }))
+
+  useEffect(() => {
+    if (inspectionAt === null) return
+    const startedAt = inspectionAt
+    let timeout: number
+    function checkDeadline() {
+      const remaining = inspectionDnfLimit - (performance.now() - startedAt)
+      if (remaining <= 0) expireInspection(startedAt)
+      else timeout = window.setTimeout(checkDeadline, Math.ceil(remaining))
+    }
+    timeout = window.setTimeout(checkDeadline, Math.max(0, Math.ceil(inspectionDnfLimit - (performance.now() - startedAt))))
+    return () => window.clearTimeout(timeout)
+  }, [inspectionAt])
 
   return (
     <div className="solve-timer workspace-page">
