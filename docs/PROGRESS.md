@@ -1,5 +1,10 @@
 # Progress
 
+**2026-12-17** · Linked recent practice to the recorded attempt.
+
+- Dashboard times open the correct puzzle, session and attempt in Statistics. The selection stays in same-tab history across reload. Opening a review URL directly starts with the latest eligible attempt.
+- Local tests passed (29/29), along with lint, the production build, validation of 374 algorithm cases and the four FTO stage checks. The existing 504 kB 3D warning remains. Disposable Chrome verified keyboard navigation into a +2 attempt, opening an inspection DNF, 360 px layout, reload and unchanged workspace data.
+
 **2026-12-17** · Added stage checks for all four FTO drills.
 
 - CI validation now checks protected edges, each drill's corner and center changes, and the solved outcome. All four pass. The drills stay source-listed while exact recognition holds await independent fixtures.

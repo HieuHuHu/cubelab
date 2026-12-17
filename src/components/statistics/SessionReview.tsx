@@ -4,13 +4,14 @@ import { download } from '../../data/download'
 import { solveCsv } from '../../data/solveCsv'
 import { averageOf, formatTime, solveTime, summarizeSolves, type Session } from '../timer/solveSessions'
 import MetricStrip from './MetricStrip'
+import { selectedAttemptIndex } from './sessionReviewLink'
 
 const recorded = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-export default function SessionReview({ session, onClose }: { session: Session; onClose: () => void }) {
+export default function SessionReview({ session, selectedAttempt, onClose }: { session: Session; selectedAttempt: unknown; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [requestedIndex, setIndex] = useState(0)
   const solves = useMemo(() => [...session.solves].sort((a, b) => b.recordedAt - a.recordedAt), [session.solves])
+  const [requestedIndex, setIndex] = useState(() => selectedAttemptIndex(solves, selectedAttempt))
   const summary = summarizeSolves(solves)
   const index = Math.min(requestedIndex, solves.length - 1)
   const solve = solves[index]

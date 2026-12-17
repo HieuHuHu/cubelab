@@ -11,6 +11,7 @@ import { useScramble } from './useScramble'
 import { useSpaceTimer } from './useSpaceTimer'
 import { holdOptions } from '../../data/workspace'
 import { useWorkspace } from '../../data/workspaceContext'
+import { sessionReviewUrl } from '../statistics/sessionReviewLink'
 import {
   averageOf,
   bestAverage,
@@ -297,7 +298,7 @@ function SolveTimer() {
           <h2 id="history-heading" className="text-xl font-semibold tracking-tight text-cube-ink">Solve history</h2>
           {!busy && history.length > 0 && (
             <Link className="text-sm text-cube-accent hover:underline"
-              to={`/statistics?puzzle=${session.puzzle}&session=${session.id}&review=${session.id}`}>Review session</Link>
+              to={sessionReviewUrl(session)}>Review session</Link>
           )}
         </div>
         <div className="solve-ledger">

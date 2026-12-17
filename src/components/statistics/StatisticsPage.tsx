@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { defaultPuzzle, isPuzzleAvailable } from '../../data/puzzles'
 import PuzzleSelect from '../layout/PuzzleSelect'
 import { useWorkspace } from '../../data/workspaceContext'
@@ -20,6 +20,7 @@ function dateStart(value: string, dayOffset = 0) {
 export default function StatisticsPage() {
   const { workspace: { timer, settings: { showLegacyPuzzles } }, update } = useWorkspace()
   const [params, setParams] = useSearchParams()
+  const { state: selectedAttempt } = useLocation()
   const requestedPuzzle = params.get('puzzle')
   const puzzle = isPuzzleAvailable(requestedPuzzle, showLegacyPuzzles) ? requestedPuzzle : defaultPuzzle
   const puzzleSessions = useMemo(() => timer.sessions.filter(session => session.puzzle === puzzle), [timer.sessions, puzzle])
@@ -127,7 +128,7 @@ export default function StatisticsPage() {
               </table>
             </div>
             {review && review.solves.length > 0 && (
-              <SessionReview key={review.id} session={review} onClose={() => changeFilter('review', '')} />
+              <SessionReview key={review.id} session={review} selectedAttempt={selectedAttempt} onClose={() => changeFilter('review', '')} />
             )}
           </section>
         </>}
